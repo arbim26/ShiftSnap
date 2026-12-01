@@ -23,6 +23,9 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import java.util.UUID
+import androidx.lifecycle.lifecycleScope
+import com.example.shiftsnap.api.ApiClient
+import com.example.shiftsnap.api.sendReportToBackend
 
 
 class FormReportActivity : AppCompatActivity() {
@@ -329,7 +332,18 @@ class FormReportActivity : AppCompatActivity() {
         )
         if (editId != null) ReportRepository.update(report) else ReportRepository.add(report)
 
+
+        sendReportToBackend(
+            apiService = ApiClient.instance,
+            report     = report,
+            scope      = lifecycleScope
+        )
+
         val intent = Intent(this, ReportDetailActivity::class.java).apply { putExtras(bundle) }
         startActivity(intent)
+
+
     }
 }
+
+

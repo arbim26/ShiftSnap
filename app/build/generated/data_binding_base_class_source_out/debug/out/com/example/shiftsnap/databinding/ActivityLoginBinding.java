@@ -4,6 +4,7 @@ package com.example.shiftsnap.databinding;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ProgressBar;
 import android.widget.ScrollView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -31,6 +32,9 @@ public final class ActivityLoginBinding implements ViewBinding {
   public final TextInputEditText etPassword;
 
   @NonNull
+  public final ProgressBar progressBar;
+
+  @NonNull
   public final TextInputLayout tilOperatorId;
 
   @NonNull
@@ -38,11 +42,13 @@ public final class ActivityLoginBinding implements ViewBinding {
 
   private ActivityLoginBinding(@NonNull ScrollView rootView, @NonNull MaterialButton btnLogin,
       @NonNull TextInputEditText etOperatorId, @NonNull TextInputEditText etPassword,
-      @NonNull TextInputLayout tilOperatorId, @NonNull TextInputLayout tilPassword) {
+      @NonNull ProgressBar progressBar, @NonNull TextInputLayout tilOperatorId,
+      @NonNull TextInputLayout tilPassword) {
     this.rootView = rootView;
     this.btnLogin = btnLogin;
     this.etOperatorId = etOperatorId;
     this.etPassword = etPassword;
+    this.progressBar = progressBar;
     this.tilOperatorId = tilOperatorId;
     this.tilPassword = tilPassword;
   }
@@ -92,6 +98,12 @@ public final class ActivityLoginBinding implements ViewBinding {
         break missingId;
       }
 
+      id = R.id.progressBar;
+      ProgressBar progressBar = ViewBindings.findChildViewById(rootView, id);
+      if (progressBar == null) {
+        break missingId;
+      }
+
       id = R.id.tilOperatorId;
       TextInputLayout tilOperatorId = ViewBindings.findChildViewById(rootView, id);
       if (tilOperatorId == null) {
@@ -105,7 +117,7 @@ public final class ActivityLoginBinding implements ViewBinding {
       }
 
       return new ActivityLoginBinding((ScrollView) rootView, btnLogin, etOperatorId, etPassword,
-          tilOperatorId, tilPassword);
+          progressBar, tilOperatorId, tilPassword);
     }
     String missingId = rootView.getResources().getResourceName(id);
     throw new NullPointerException("Missing required view with ID: ".concat(missingId));

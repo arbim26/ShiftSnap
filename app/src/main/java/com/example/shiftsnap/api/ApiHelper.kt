@@ -17,7 +17,7 @@ import kotlinx.coroutines.withContext
 // Cara penggunaan di Activity:
 //
 //   sendReportToBackend(
-//       apiService = ApiClient.apiService,
+//       apiService = ApiClient.instance,
 //       report     = reportHistory,
 //       onSuccess  = { response -> showSnackbar("Terkirim: ${response.reportId}") },
 //       onError    = { message  -> showSnackbar("Gagal: $message") }
@@ -35,12 +35,6 @@ fun ReportHistory.toApiRequest(): MachineReportRequest =
         machineName   = namaMesin,
         shift         = shift,
         machineStatus = statusMesin,
-        checklist     = ChecklistDto(
-            lubricantOil = cekPelumas,
-            temperature  = cekSuhu,
-            electrical   = cekListrik,
-            cleanliness  = cekBersih
-        ),
         notes         = catatan,
         hasPhoto      = fotoTerlampir,
         reportedAt    = timestamp
@@ -59,8 +53,8 @@ fun sendReportToBackend(
     apiService: ApiService,
     report:     ReportHistory,
     scope:      CoroutineScope = CoroutineScope(Dispatchers.Main),
-    onSuccess:  (MachineReportResponse) -> Unit,
-    onError:    (String) -> Unit
+    onSuccess:  (MachineReportResponse) -> Unit = {},
+    onError:    (String) -> Unit = {}
 ) {
     scope.launch {
         try {
@@ -102,7 +96,7 @@ fun sendReportToBackend(
  * // Di dalam Activity, dengan lifecycleScope:
  * binding.btnKirimServer.setOnClickListener {
  *     sendReportToBackend(
- *         apiService = ApiClient.apiService,
+ *         apiService = ApiClient.instance,
  *         report     = currentReport,
  *         scope      = lifecycleScope,
  *         onSuccess  = { resp ->

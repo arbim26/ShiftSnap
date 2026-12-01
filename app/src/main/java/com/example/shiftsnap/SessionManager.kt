@@ -3,16 +3,11 @@ package com.example.shiftsnap
 import android.content.Context
 import android.content.SharedPreferences
 
-/**
- * Mengelola sesi login operator via SharedPreferences.
- * Key-key disimpan di satu tempat agar mudah di-clear saat logout.
- */
 class SessionManager(context: Context) {
 
     private val prefs: SharedPreferences =
         context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
 
-    // Ambil waktu install aplikasi (selalu fresh setelah install ulang)
     private val installTime: Long = try {
         context.packageManager
             .getPackageInfo(context.packageName, 0)
@@ -27,35 +22,42 @@ class SessionManager(context: Context) {
         const val KEY_OPERATOR_ID        = "operatorId"
         const val KEY_DARK_MODE          = "darkMode"
         private const val KEY_LOGIN_TIME = "loginTime"
+        private const val KEY_TOKEN      = "jwtToken"
+        private const val KEY_NAMA       = "namaPegawai"
+        private const val KEY_JABATAN    = "jabatan"
 
-        // Data dummy operator (produksi: ganti dengan DB/API)
         val DUMMY_USERS = mapOf(
             "OPR001" to "shift123",
-            "OPR002" to "pagi456",
-            "SPV001" to "super789"
+            "OP001"  to "123456",
+            "OP002"  to "123456",
+            "OP003"  to "123456",
+            "ADMIN"  to "admin123",
+            "123"    to "123"
         )
     }
 
-    fun saveLogin(operatorId: String) {
+    fun saveLogin(
+        operatorId: String,
+        token: String = "",
+        nama: String = "",
+        jabatan: String = ""
+    ) {
         prefs.edit()
             .putBoolean(KEY_IS_LOGGED_IN, true)
             .putString(KEY_OPERATOR_ID, operatorId)
+            .putString(KEY_TOKEN, token)
+            .putString(KEY_NAMA, nama)
+            .putString(KEY_JABATAN, jabatan)
             .putLong(KEY_LOGIN_TIME, System.currentTimeMillis())
             .apply()
     }
 
-    /**
-     * Cek apakah user masih login VALID.
-     * Login dianggap tidak valid jika sesi dibuat SEBELUM install terakhir
-     * (artinya SharedPreferences sisa dari install lama yang tidak ikut terhapus).
-     */
     fun isLoggedIn(): Boolean {
         val loggedIn  = prefs.getBoolean(KEY_IS_LOGGED_IN, false)
         val loginTime = prefs.getLong(KEY_LOGIN_TIME, 0L)
 
         if (!loggedIn) return false
 
-        // Jika waktu login lebih lama dari waktu install → sesi basi, paksa logout
         if (installTime > 0L && loginTime < installTime) {
             logout()
             return false
@@ -65,6 +67,9 @@ class SessionManager(context: Context) {
     }
 
     fun getOperatorId(): String = prefs.getString(KEY_OPERATOR_ID, "") ?: ""
+    fun getToken(): String      = prefs.getString(KEY_TOKEN, "") ?: ""
+    fun getNama(): String       = prefs.getString(KEY_NAMA, "") ?: ""
+    fun getJabatan(): String    = prefs.getString(KEY_JABATAN, "") ?: ""
 
     fun isDarkMode(): Boolean = prefs.getBoolean(KEY_DARK_MODE, false)
 
@@ -76,8 +81,10 @@ class SessionManager(context: Context) {
         prefs.edit()
             .remove(KEY_IS_LOGGED_IN)
             .remove(KEY_OPERATOR_ID)
+            .remove(KEY_TOKEN)
+            .remove(KEY_NAMA)
+            .remove(KEY_JABATAN)
             .remove(KEY_LOGIN_TIME)
             .apply()
-        // Dark-mode preference TIDAK dihapus saat logout agar tetap tersimpan
     }
 }

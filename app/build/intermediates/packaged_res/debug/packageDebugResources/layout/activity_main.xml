@@ -385,7 +385,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:fontFamily="sans-serif-medium"
-                            android:text="@string/card_recap"
+                            android:text="Riwayat"
                             android:textAppearance="?attr/textAppearanceTitleSmall"
                             android:textSize="16sp" />
 

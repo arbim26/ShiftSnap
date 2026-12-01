@@ -3549,6 +3549,7 @@ id linear
 id listMode
 id list_item
 id m3_side_sheet
+id mapView
 id marquee
 id masked
 id match_constraint
@@ -3663,6 +3664,7 @@ id pin
 id position
 id postLayout
 id pressed
+id progressBar
 id progress_circular
 id progress_horizontal
 id radio

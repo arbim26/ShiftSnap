@@ -4,6 +4,7 @@ package com.example.shiftsnap.databinding;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.webkit.WebView;
 import android.widget.AutoCompleteTextView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -90,6 +91,9 @@ public final class ActivityAttendanceBinding implements ViewBinding {
   public final LinearLayout layoutWajahEmpty;
 
   @NonNull
+  public final WebView mapView;
+
+  @NonNull
   public final AutoCompleteTextView spinnerShiftAbsen;
 
   @NonNull
@@ -133,12 +137,12 @@ public final class ActivityAttendanceBinding implements ViewBinding {
       @NonNull TextInputEditText etPekerjaan, @NonNull ShapeableImageView imgFotoKerja,
       @NonNull ShapeableImageView imgFotoLokasi, @NonNull ShapeableImageView imgFotoWajah,
       @NonNull LinearLayout layoutLokasiEmpty, @NonNull LinearLayout layoutWajahEmpty,
-      @NonNull AutoCompleteTextView spinnerShiftAbsen, @NonNull TextInputLayout tilPekerjaan,
-      @NonNull TextInputLayout tilShiftAbsen, @NonNull MaterialButtonToggleGroup toggleJenisAbsen,
-      @NonNull MaterialToolbar toolbar, @NonNull TextView tvAbsenNama,
-      @NonNull TextView tvAbsenStatus, @NonNull TextView tvAbsenWaktu,
-      @NonNull TextView tvKoordinat, @NonNull TextView tvLokasiError,
-      @NonNull TextView tvWajahError) {
+      @NonNull WebView mapView, @NonNull AutoCompleteTextView spinnerShiftAbsen,
+      @NonNull TextInputLayout tilPekerjaan, @NonNull TextInputLayout tilShiftAbsen,
+      @NonNull MaterialButtonToggleGroup toggleJenisAbsen, @NonNull MaterialToolbar toolbar,
+      @NonNull TextView tvAbsenNama, @NonNull TextView tvAbsenStatus,
+      @NonNull TextView tvAbsenWaktu, @NonNull TextView tvKoordinat,
+      @NonNull TextView tvLokasiError, @NonNull TextView tvWajahError) {
     this.rootView = rootView;
     this.btnAbsenMasuk = btnAbsenMasuk;
     this.btnAbsenPulang = btnAbsenPulang;
@@ -160,6 +164,7 @@ public final class ActivityAttendanceBinding implements ViewBinding {
     this.imgFotoWajah = imgFotoWajah;
     this.layoutLokasiEmpty = layoutLokasiEmpty;
     this.layoutWajahEmpty = layoutWajahEmpty;
+    this.mapView = mapView;
     this.spinnerShiftAbsen = spinnerShiftAbsen;
     this.tilPekerjaan = tilPekerjaan;
     this.tilShiftAbsen = tilShiftAbsen;
@@ -320,6 +325,12 @@ public final class ActivityAttendanceBinding implements ViewBinding {
         break missingId;
       }
 
+      id = R.id.mapView;
+      WebView mapView = ViewBindings.findChildViewById(rootView, id);
+      if (mapView == null) {
+        break missingId;
+      }
+
       id = R.id.spinnerShiftAbsen;
       AutoCompleteTextView spinnerShiftAbsen = ViewBindings.findChildViewById(rootView, id);
       if (spinnerShiftAbsen == null) {
@@ -390,9 +401,9 @@ public final class ActivityAttendanceBinding implements ViewBinding {
           btnAbsenPulang, btnAmbilFotoKerja, btnAmbilFotoLokasi, btnAmbilFotoWajah, btnKirimAbsen,
           cardFotoLokasi, cardFotoWajah, cardInfo, cardLokasiPreview, cardPekerjaan,
           cardWajahPreview, chipLokasiAttached, chipWajahAttached, etPekerjaan, imgFotoKerja,
-          imgFotoLokasi, imgFotoWajah, layoutLokasiEmpty, layoutWajahEmpty, spinnerShiftAbsen,
-          tilPekerjaan, tilShiftAbsen, toggleJenisAbsen, toolbar, tvAbsenNama, tvAbsenStatus,
-          tvAbsenWaktu, tvKoordinat, tvLokasiError, tvWajahError);
+          imgFotoLokasi, imgFotoWajah, layoutLokasiEmpty, layoutWajahEmpty, mapView,
+          spinnerShiftAbsen, tilPekerjaan, tilShiftAbsen, toggleJenisAbsen, toolbar, tvAbsenNama,
+          tvAbsenStatus, tvAbsenWaktu, tvKoordinat, tvLokasiError, tvWajahError);
     }
     String missingId = rootView.getResources().getResourceName(id);
     throw new NullPointerException("Missing required view with ID: ".concat(missingId));

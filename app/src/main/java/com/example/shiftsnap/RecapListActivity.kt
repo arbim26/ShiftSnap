@@ -205,7 +205,7 @@ Dikirim via ShiftSnap App
     @Suppress("unused")
     private fun sendToBackend(report: ReportHistory) {
         sendReportToBackend(
-            apiService = ApiClient.apiService,
+            apiService = ApiClient.instance,
             report     = report,
             onSuccess  = { response ->
                 Snackbar.make(

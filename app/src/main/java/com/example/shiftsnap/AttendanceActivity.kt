@@ -11,6 +11,9 @@ import android.os.Bundle
 import android.os.Environment
 import android.os.Looper
 import android.view.View
+import android.webkit.WebSettings
+import android.webkit.WebView
+import android.webkit.WebViewClient
 import android.widget.ArrayAdapter
 import android.widget.AutoCompleteTextView
 import android.widget.ImageView
@@ -55,7 +58,7 @@ class AttendanceActivity : AppCompatActivity() {
     private lateinit var imgLokasi: ImageView
     private lateinit var chipLokasi: Chip
     private lateinit var tvLokasiError: TextView
-    private lateinit var tvKoordinat: TextView      // sekarang menampilkan ALAMAT (+ koordinat kecil)
+    private lateinit var tvKoordinat: TextView
     private lateinit var btnFotoLokasi: MaterialButton
 
     private lateinit var layoutWajahEmpty: View
@@ -71,19 +74,20 @@ class AttendanceActivity : AppCompatActivity() {
     private lateinit var btnFotoKerja: MaterialButton
 
     private lateinit var btnKirim: MaterialButton
+    private lateinit var mapView: WebView
 
     // ── State ───────────────────────────────────────────────
     private var lokasiUri: Uri? = null
     private var wajahUri: Uri? = null
     private var kerjaUri: Uri? = null
-    private var pendingUri: Uri? = null          // uri yang sedang diisi kamera
+    private var pendingUri: Uri? = null
     private var currentLocation: Location? = null
     private var pendingAction: (() -> Unit)? = null
     private var updatesActive = false
+    private var mapLoaded = false
 
-    // Deteksi alamat (reverse geocoding)
-    private var alamatText: String? = null       // alamat terakhir yang berhasil dideteksi
-    private var lastResolved: Location? = null   // titik terakhir yang sudah di-geocode
+    private var alamatText: String? = null
+    private var lastResolved: Location? = null
     private var resolving = false
 
     private lateinit var repo: AttendanceRepository
@@ -91,7 +95,6 @@ class AttendanceActivity : AppCompatActivity() {
 
     private val fusedClient by lazy { LocationServices.getFusedLocationProviderClient(this) }
 
-    // Update posisi berkelanjutan → koordinat & alamat ikut diperbarui
     private val locationCallback = object : LocationCallback() {
         override fun onLocationResult(result: LocationResult) {
             result.lastLocation?.let { showLocation(it) }
@@ -115,7 +118,6 @@ class AttendanceActivity : AppCompatActivity() {
             if (success) {
                 lokasiUri = pendingUri
                 showLokasiPreview()
-                // Foto lokasi selesai → langsung deteksi alamat dari posisi terbaru
                 currentLocation?.let { resolveAlamat(it, force = true) } ?: fetchLocation()
             }
             pendingUri = null
@@ -144,13 +146,11 @@ class AttendanceActivity : AppCompatActivity() {
     // ── Lifecycle ───────────────────────────────────────────
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
         setContentView(R.layout.activity_attendance)
 
         repo = AttendanceRepository(this)
         operatorId = SessionManager(this).getOperatorId()
 
-        // Sudah absen pulang → absensi hari ini selesai, tidak bisa absen lagi
         if (repo.todayPulang(operatorId) != null) {
             Toast.makeText(this, "Absensi hari ini sudah selesai", Toast.LENGTH_LONG).show()
             finish()
@@ -161,7 +161,6 @@ class AttendanceActivity : AppCompatActivity() {
         setupHeader()
         setupListeners()
 
-        // Izin lokasi dibutuhkan supaya alamat bisa terdeteksi
         ensurePermissions(Manifest.permission.ACCESS_FINE_LOCATION) {
             fetchLocation()
             startLocationUpdates()
@@ -178,46 +177,65 @@ class AttendanceActivity : AppCompatActivity() {
         super.onPause()
     }
 
+    @SuppressLint("SetJavaScriptEnabled")
     private fun bindViews() {
-        toolbar = findViewById(R.id.toolbar)
-        tvNama = findViewById(R.id.tvAbsenNama)
-        tvWaktu = findViewById(R.id.tvAbsenWaktu)
-        tvStatus = findViewById(R.id.tvAbsenStatus)
-        toggleJenis = findViewById(R.id.toggleJenisAbsen)
-        btnMasuk = findViewById(R.id.btnAbsenMasuk)
-        tilShift = findViewById(R.id.tilShiftAbsen)
-        spinnerShift = findViewById(R.id.spinnerShiftAbsen)
+        toolbar          = findViewById(R.id.toolbar)
+        tvNama           = findViewById(R.id.tvAbsenNama)
+        tvWaktu          = findViewById(R.id.tvAbsenWaktu)
+        tvStatus         = findViewById(R.id.tvAbsenStatus)
+        toggleJenis      = findViewById(R.id.toggleJenisAbsen)
+        btnMasuk         = findViewById(R.id.btnAbsenMasuk)
+        tilShift         = findViewById(R.id.tilShiftAbsen)
+        spinnerShift     = findViewById(R.id.spinnerShiftAbsen)
 
         layoutLokasiEmpty = findViewById(R.id.layoutLokasiEmpty)
-        imgLokasi = findViewById(R.id.imgFotoLokasi)
-        chipLokasi = findViewById(R.id.chipLokasiAttached)
-        tvLokasiError = findViewById(R.id.tvLokasiError)
-        tvKoordinat = findViewById(R.id.tvKoordinat)
-        btnFotoLokasi = findViewById(R.id.btnAmbilFotoLokasi)
+        imgLokasi         = findViewById(R.id.imgFotoLokasi)
+        chipLokasi        = findViewById(R.id.chipLokasiAttached)
+        tvLokasiError     = findViewById(R.id.tvLokasiError)
+        tvKoordinat       = findViewById(R.id.tvKoordinat)
+        btnFotoLokasi     = findViewById(R.id.btnAmbilFotoLokasi)
 
         layoutWajahEmpty = findViewById(R.id.layoutWajahEmpty)
-        imgWajah = findViewById(R.id.imgFotoWajah)
-        chipWajah = findViewById(R.id.chipWajahAttached)
-        tvWajahError = findViewById(R.id.tvWajahError)
-        btnFotoWajah = findViewById(R.id.btnAmbilFotoWajah)
+        imgWajah         = findViewById(R.id.imgFotoWajah)
+        chipWajah        = findViewById(R.id.chipWajahAttached)
+        tvWajahError     = findViewById(R.id.tvWajahError)
+        btnFotoWajah     = findViewById(R.id.btnAmbilFotoWajah)
 
         cardPekerjaan = findViewById(R.id.cardPekerjaan)
-        tilPekerjaan = findViewById(R.id.tilPekerjaan)
-        etPekerjaan = findViewById(R.id.etPekerjaan)
-        imgKerja = findViewById(R.id.imgFotoKerja)
-        btnFotoKerja = findViewById(R.id.btnAmbilFotoKerja)
+        tilPekerjaan  = findViewById(R.id.tilPekerjaan)
+        etPekerjaan   = findViewById(R.id.etPekerjaan)
+        imgKerja      = findViewById(R.id.imgFotoKerja)
+        btnFotoKerja  = findViewById(R.id.btnAmbilFotoKerja)
 
         btnKirim = findViewById(R.id.btnKirimAbsen)
+
+        // Setup WebView sebagai peta
+        mapView = findViewById(R.id.mapView)
+        mapView.settings.apply {
+            javaScriptEnabled = true
+            domStorageEnabled = true
+            cacheMode = WebSettings.LOAD_CACHE_ELSE_NETWORK
+        }
+        mapView.webViewClient = object : WebViewClient() {
+            override fun onPageFinished(view: WebView?, url: String?) {
+                mapLoaded = true
+                // Kalau lokasi sudah tersedia sebelum map selesai load, langsung update
+                currentLocation?.let { updateMapLocation(it) }
+            }
+        }
+        mapView.isClickable = false
+        mapView.isFocusable = false
+        // Load peta kosong dulu (akan di-update saat lokasi tersedia)
+        loadMapHtml(-6.2088, 106.8456, 15) // default Jakarta
     }
 
+    // ── Setup ───────────────────────────────────────────────
     private fun setupHeader() {
         toolbar.setNavigationOnClickListener { finish() }
-        // Nama operator dikirim dari MainActivity (opsional)
-        tvNama.text = intent.getStringExtra(EXTRA_OPERATOR_NAME) ?: "Operator"
-        tvWaktu.text = dateFormat.format(Date())
+        tvNama.text   = intent.getStringExtra(EXTRA_OPERATOR_NAME) ?: "Operator"
+        tvWaktu.text  = dateFormat.format(Date())
         tvStatus.text = "Hari ini → ${repo.statusText(operatorId)}"
 
-        // Sudah absen masuk → tombol Masuk dikunci, langsung ke Pulang
         val sudahMasuk = repo.todayMasuk(operatorId) != null
         btnMasuk.isEnabled = !sudahMasuk
 
@@ -230,11 +248,7 @@ class AttendanceActivity : AppCompatActivity() {
 
     private fun setupShiftDropdown() {
         spinnerShift.setAdapter(
-            ArrayAdapter(
-                this,
-                android.R.layout.simple_dropdown_item_1line,
-                AttendanceRecord.SHIFT_OPTIONS
-            )
+            ArrayAdapter(this, android.R.layout.simple_dropdown_item_1line, AttendanceRecord.SHIFT_OPTIONS)
         )
         spinnerShift.setOnClickListener { spinnerShift.showDropDown() }
         spinnerShift.setOnItemClickListener { _, _, _, _ -> tilShift.error = null }
@@ -244,29 +258,23 @@ class AttendanceActivity : AppCompatActivity() {
         setupShiftDropdown()
 
         btnFotoLokasi.setOnClickListener {
-            ensurePermissions(
-                Manifest.permission.CAMERA,
-                Manifest.permission.ACCESS_FINE_LOCATION
-            ) {
+            ensurePermissions(Manifest.permission.CAMERA, Manifest.permission.ACCESS_FINE_LOCATION) {
                 fetchLocation()
                 startLocationUpdates()
                 launchCamera(prefix = "ABSEN_LOKASI") { uri -> takeLokasiLauncher.launch(uri) }
             }
         }
-
         btnFotoWajah.setOnClickListener {
             ensurePermissions(Manifest.permission.CAMERA) {
                 launchCamera(prefix = "ABSEN_WAJAH") { uri -> takeWajahLauncher.launch(uri) }
             }
         }
-
         btnFotoKerja.setOnClickListener {
             ensurePermissions(Manifest.permission.CAMERA) {
                 launchCamera(prefix = "ABSEN_KERJA") { uri -> takeKerjaLauncher.launch(uri) }
             }
         }
 
-        // Kartu "Pekerjaan Hari Ini" hanya tampil saat memilih Pulang
         toggleJenis.addOnButtonCheckedListener { _, _, isChecked ->
             if (isChecked) updateJenisUi()
         }
@@ -278,8 +286,6 @@ class AttendanceActivity : AppCompatActivity() {
     private fun updateJenisUi() {
         val pulang = toggleJenis.checkedButtonId == R.id.btnAbsenPulang
         cardPekerjaan.visibility = if (pulang) View.VISIBLE else View.GONE
-
-        // Shift dipilih saat MASUK. Saat PULANG, tampilkan shift yang sudah dipilih (terkunci).
         if (pulang) {
             val shiftHariIni = repo.todayShift(operatorId)
             spinnerShift.setText(shiftHariIni ?: "", false)
@@ -294,36 +300,36 @@ class AttendanceActivity : AppCompatActivity() {
     // ── Kamera ──────────────────────────────────────────────
     private fun launchCamera(prefix: String, launch: (Uri) -> Unit) {
         val file = createImageFile(prefix)
-        val uri = FileProvider.getUriForFile(this, "$packageName.fileprovider", file)
+        val uri  = FileProvider.getUriForFile(this, "$packageName.fileprovider", file)
         pendingUri = uri
         launch(uri)
     }
 
     private fun createImageFile(prefix: String): File {
         val stamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
-        val dir = getExternalFilesDir(Environment.DIRECTORY_PICTURES)
+        val dir   = getExternalFilesDir(Environment.DIRECTORY_PICTURES)
         return File(dir, "${prefix}_$stamp.jpg")
     }
 
     private fun showLokasiPreview() {
         PhotoLoader.load(imgLokasi, lokasiUri.toString())
-        imgLokasi.visibility = View.VISIBLE
+        imgLokasi.visibility         = View.VISIBLE
         layoutLokasiEmpty.visibility = View.GONE
-        chipLokasi.visibility = View.VISIBLE
-        tvLokasiError.visibility = View.GONE
-        btnFotoLokasi.text = "Ambil Ulang Foto Lokasi"
+        chipLokasi.visibility        = View.VISIBLE
+        tvLokasiError.visibility     = View.GONE
+        btnFotoLokasi.text           = "Ambil Ulang Foto Lokasi"
     }
 
     private fun showWajahPreview() {
         PhotoLoader.load(imgWajah, wajahUri.toString())
-        imgWajah.visibility = View.VISIBLE
+        imgWajah.visibility         = View.VISIBLE
         layoutWajahEmpty.visibility = View.GONE
-        chipWajah.visibility = View.VISIBLE
-        tvWajahError.visibility = View.GONE
-        btnFotoWajah.text = "Ambil Ulang Foto Wajah"
+        chipWajah.visibility        = View.VISIBLE
+        tvWajahError.visibility     = View.GONE
+        btnFotoWajah.text           = "Ambil Ulang Foto Wajah"
     }
 
-    // ── Lokasi GPS + deteksi alamat ─────────────────────────
+    // ── Lokasi GPS ──────────────────────────────────────────
     @SuppressLint("MissingPermission")
     private fun fetchLocation() {
         if (!hasPermission(Manifest.permission.ACCESS_FINE_LOCATION)) return
@@ -331,35 +337,24 @@ class AttendanceActivity : AppCompatActivity() {
         fusedClient
             .getCurrentLocation(Priority.PRIORITY_HIGH_ACCURACY, CancellationTokenSource().token)
             .addOnSuccessListener { loc ->
-                if (loc != null) {
-                    showLocation(loc, forceResolve = lokasiUri != null)
-                } else if (alamatText == null) {
-                    tvKoordinat.text = "Lokasi tidak tersedia. Aktifkan GPS."
-                }
+                if (loc != null) showLocation(loc, forceResolve = lokasiUri != null)
+                else if (alamatText == null) tvKoordinat.text = "Lokasi tidak tersedia. Aktifkan GPS."
             }
             .addOnFailureListener {
                 if (alamatText == null) tvKoordinat.text = "Gagal mendapatkan lokasi"
             }
     }
 
-    /** Simpan posisi terbaru lalu deteksi alamatnya (di-throttle supaya Geocoder tidak dibanjiri). */
     private fun showLocation(loc: Location, forceResolve: Boolean = false) {
         currentLocation = loc
-        if (alamatText == null) {
-            // Alamat belum ada → tampilkan koordinat sementara
-            tvKoordinat.text = koordinatText(loc)
-        }
+        if (alamatText == null) tvKoordinat.text = koordinatText(loc)
         resolveAlamat(loc, force = forceResolve)
+        updateMapLocation(loc)
     }
 
-    /**
-     * Reverse geocoding: koordinat → "Jalan Penganten No. 5, Kelurahan, Kecamatan, Kota".
-     * Hanya dijalankan lagi bila posisi bergeser > 50 m dari titik terakhir (atau [force]).
-     */
     private fun resolveAlamat(loc: Location, force: Boolean = false) {
         val last = lastResolved
         if (!force && last != null && last.distanceTo(loc) < 50f) {
-            // Posisi hampir sama: cukup perbarui akurasi di baris koordinat
             alamatText?.let { tvKoordinat.text = "$it\n${koordinatText(loc)}" }
             return
         }
@@ -371,7 +366,7 @@ class AttendanceActivity : AppCompatActivity() {
             resolving = false
             if (isFinishing || isDestroyed) return@resolve
             lastResolved = loc
-            alamatText = info.alamatTampil
+            alamatText   = info.alamatTampil
             tvKoordinat.text = "${info.alamatTampil}\n${koordinatText(loc)}"
         }
     }
@@ -380,6 +375,53 @@ class AttendanceActivity : AppCompatActivity() {
         Locale.US, "%.6f, %.6f  (±%d m)",
         loc.latitude, loc.longitude, loc.accuracy.toInt()
     )
+
+    // ── Peta WebView ────────────────────────────────────────
+    private fun loadMapHtml(lat: Double, lng: Double, zoom: Int) {
+        val html = """
+            <!DOCTYPE html>
+            <html>
+            <head>
+              <meta name="viewport" content="width=device-width, initial-scale=1.0">
+              <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+              <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+              <style>
+                * { margin:0; padding:0; }
+                #map { width:100%; height:100vh; }
+              </style>
+            </head>
+            <body>
+              <div id="map"></div>
+              <script>
+                var map = L.map('map', { zoomControl:false, attributionControl:false })
+                          .setView([$lat, $lng], $zoom);
+                L.tileLayer('https://{s}.tile.openstreetmap.de/tiles/osmde/{z}/{x}/{y}.png', {
+                    maxZoom: 19
+                }).addTo(map);
+                var marker = L.marker([$lat, $lng]).addTo(map);
+
+                function updateLocation(lat, lng) {
+                  map.setView([lat, lng], $zoom);
+                  marker.setLatLng([lat, lng]);
+                }
+              </script>
+            </body>
+            </html>
+        """.trimIndent()
+        mapView.loadDataWithBaseURL("https://openstreetmap.org", html, "text/html", "UTF-8", null)
+    }
+
+    private fun updateMapLocation(loc: Location) {
+        if (!mapLoaded) {
+            // Map belum siap, load ulang dengan koordinat baru
+            loadMapHtml(loc.latitude, loc.longitude, 17)
+            return
+        }
+        // Map sudah siap, cukup panggil JS function
+        mapView.evaluateJavascript(
+            "updateLocation(${loc.latitude}, ${loc.longitude});", null
+        )
+    }
 
     @SuppressLint("MissingPermission")
     private fun startLocationUpdates() {
@@ -402,15 +444,9 @@ class AttendanceActivity : AppCompatActivity() {
     private fun submitAttendance() {
         var valid = true
 
-        if (lokasiUri == null) {
-            tvLokasiError.visibility = View.VISIBLE
-            valid = false
-        }
-        if (wajahUri == null) {
-            tvWajahError.visibility = View.VISIBLE
-            valid = false
-        }
-        // Absen masuk wajib memilih shift
+        if (lokasiUri == null) { tvLokasiError.visibility = View.VISIBLE; valid = false }
+        if (wajahUri == null)  { tvWajahError.visibility  = View.VISIBLE; valid = false }
+
         val shiftDipilih = spinnerShift.text?.toString()?.trim().orEmpty()
         val isMasuk = toggleJenis.checkedButtonId == R.id.btnAbsenMasuk
         if (isMasuk && shiftDipilih.isEmpty()) {
@@ -428,7 +464,6 @@ class AttendanceActivity : AppCompatActivity() {
             AttendanceRecord.MASUK else AttendanceRecord.PULANG
         val loc = currentLocation!!
 
-        // Aturan absensi harian
         if (jenis == AttendanceRecord.MASUK && repo.todayMasuk(operatorId) != null) {
             Toast.makeText(this, "Kamu sudah absen masuk hari ini", Toast.LENGTH_LONG).show()
             return
@@ -444,7 +479,6 @@ class AttendanceActivity : AppCompatActivity() {
             }
         }
 
-        // Absen pulang wajib mengisi pekerjaan hari ini
         var pekerjaan: String? = null
         if (jenis == AttendanceRecord.PULANG) {
             pekerjaan = etPekerjaan.text?.toString()?.trim().orEmpty()
@@ -457,25 +491,25 @@ class AttendanceActivity : AppCompatActivity() {
         }
 
         val record = AttendanceRecord(
-            operatorId = operatorId,
-            jenis = jenis,
-            latitude = loc.latitude,
-            longitude = loc.longitude,
+            operatorId    = operatorId,
+            jenis         = jenis,
+            latitude      = loc.latitude,
+            longitude     = loc.longitude,
             fotoLokasiUri = lokasiUri.toString(),
-            fotoWajahUri = wajahUri.toString(),
-            laporanKerja = pekerjaan,
-            fotoKerjaUri = kerjaUri?.toString(),
-            shift = if (jenis == AttendanceRecord.MASUK) shiftDipilih else null
+            fotoWajahUri  = wajahUri.toString(),
+            laporanKerja  = pekerjaan,
+            fotoKerjaUri  = kerjaUri?.toString(),
+            shift         = if (jenis == AttendanceRecord.MASUK) shiftDipilih else null
         )
         repo.add(record)
 
         setResult(RESULT_OK, Intent().apply {
-            putExtra(RESULT_JENIS, record.jenis)
-            putExtra(RESULT_WAKTU, record.timestamp)
+            putExtra(RESULT_JENIS,       record.jenis)
+            putExtra(RESULT_WAKTU,       record.timestamp)
             putExtra(RESULT_FOTO_LOKASI, record.fotoLokasiUri)
-            putExtra(RESULT_FOTO_WAJAH, record.fotoWajahUri)
-            putExtra(RESULT_LAT, record.latitude)
-            putExtra(RESULT_LNG, record.longitude)
+            putExtra(RESULT_FOTO_WAJAH,  record.fotoWajahUri)
+            putExtra(RESULT_LAT,         record.latitude)
+            putExtra(RESULT_LNG,         record.longitude)
         })
 
         val label = if (jenis == AttendanceRecord.MASUK) "masuk" else "pulang"
@@ -489,16 +523,13 @@ class AttendanceActivity : AppCompatActivity() {
 
     private fun ensurePermissions(vararg permissions: String, onGranted: () -> Unit) {
         val missing = permissions.filterNot { hasPermission(it) }
-        if (missing.isEmpty()) {
-            onGranted()
-        } else {
+        if (missing.isEmpty()) onGranted()
+        else {
             pendingAction = onGranted
             permissionLauncher.launch(missing.toTypedArray())
         }
     }
 
-    // ── Kontrak kamera depan untuk selfie ───────────────────
-    // Catatan: hint kamera depan lewat intent tidak dijamin didukung semua aplikasi kamera.
     private class FrontCameraContract : ActivityResultContracts.TakePicture() {
         override fun createIntent(context: Context, input: Uri): Intent =
             super.createIntent(context, input).apply {
@@ -510,12 +541,12 @@ class AttendanceActivity : AppCompatActivity() {
 
     companion object {
         const val EXTRA_OPERATOR_NAME = "extra_operator_name"
-        const val EXTRA_JENIS = "extra_jenis"
-        const val RESULT_JENIS = "result_jenis"
-        const val RESULT_WAKTU = "result_waktu"
-        const val RESULT_FOTO_LOKASI = "result_foto_lokasi"
-        const val RESULT_FOTO_WAJAH = "result_foto_wajah"
-        const val RESULT_LAT = "result_lat"
-        const val RESULT_LNG = "result_lng"
+        const val EXTRA_JENIS         = "extra_jenis"
+        const val RESULT_JENIS        = "result_jenis"
+        const val RESULT_WAKTU        = "result_waktu"
+        const val RESULT_FOTO_LOKASI  = "result_foto_lokasi"
+        const val RESULT_FOTO_WAJAH   = "result_foto_wajah"
+        const val RESULT_LAT          = "result_lat"
+        const val RESULT_LNG          = "result_lng"
     }
 }
