@@ -3523,6 +3523,10 @@ id imgFotoKerja
 id imgFotoLokasi
 id imgFotoPreview
 id imgFotoWajah
+id imgKerja
+id imgLokasi
+id imgPreview
+id imgWajah
 id immediateStop
 id included
 id indeterminate
@@ -3749,6 +3753,7 @@ id stretch
 id submenuarrow
 id submit_area
 id supportScrollUp
+id tabFilter
 id tabMode
 id tag_accessibility_actions
 id tag_accessibility_clickable_spans
@@ -3791,7 +3796,7 @@ id title
 id titleDividerNoCustom
 id title_template
 id toggle
-id toggleJenisAbsen
+id toggleTipeAbsen
 id toolbar
 id top
 id topPanel
@@ -3829,8 +3834,12 @@ id tvDetailSuhu
 id tvDetailTimestamp
 id tvFoto
 id tvFotoStatus
+id tvInfo
 id tvKoordinat
 id tvLabel
+id tvLabelFotoKerja
+id tvLabelFotoLokasi
+id tvLabelFotoWajah
 id tvLokasiError
 id tvMesinName
 id tvOperator
@@ -3839,8 +3848,10 @@ id tvShift
 id tvStatusError
 id tvTanggal
 id tvTimestamp
+id tvTitle
 id tvValue
 id tvWajahError
+id tvWaktu
 id unchecked
 id uniform
 id unlabeled
@@ -4004,6 +4015,7 @@ layout design_navigation_menu
 layout design_navigation_menu_item
 layout design_text_input_end_icon
 layout design_text_input_start_icon
+layout dialog_attendance_detail
 layout ime_base_split_test_activity
 layout ime_secondary_split_test_activity
 layout item_detail_row

@@ -157,7 +157,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         // Sudah masuk → buka tab Pulang, kalau belum → tab Masuk
-        val jenis = if (attendanceRepo.todayMasuk(operatorId) != null)
+        val tipe = if (attendanceRepo.todayMasuk(operatorId) != null)
             AttendanceRecord.PULANG else AttendanceRecord.MASUK
 
         val intent = Intent(this, AttendanceActivity::class.java).apply {
@@ -165,7 +165,7 @@ class MainActivity : AppCompatActivity() {
                 AttendanceActivity.EXTRA_OPERATOR_NAME,
                 if (operatorId.isNotEmpty()) operatorId else "Operator"
             )
-            putExtra(AttendanceActivity.EXTRA_JENIS, jenis)
+            putExtra(AttendanceActivity.EXTRA_TIPE, tipe)
         }
         startActivity(intent)
     }

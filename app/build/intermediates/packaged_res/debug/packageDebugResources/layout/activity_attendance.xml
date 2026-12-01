@@ -84,9 +84,9 @@
                     android:textColor="?attr/colorPrimary"
                     tools:text="Hari ini → Belum absen" />
 
-                <!-- Jenis absen -->
+                <!-- Tipe absen -->
                 <com.google.android.material.button.MaterialButtonToggleGroup
-                    android:id="@+id/toggleJenisAbsen"
+                    android:id="@+id/toggleTipeAbsen"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"

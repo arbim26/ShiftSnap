@@ -13,6 +13,7 @@ import androidx.viewbinding.ViewBindings;
 import com.example.shiftsnap.R;
 import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.chip.Chip;
+import com.google.android.material.imageview.ShapeableImageView;
 import java.lang.NullPointerException;
 import java.lang.Override;
 import java.lang.String;
@@ -29,6 +30,9 @@ public final class ItemReportHistoryBinding implements ViewBinding {
 
   @NonNull
   public final View divider;
+
+  @NonNull
+  public final ShapeableImageView imgPreview;
 
   @NonNull
   public final TextView tvCatatanPreview;
@@ -53,13 +57,14 @@ public final class ItemReportHistoryBinding implements ViewBinding {
 
   private ItemReportHistoryBinding(@NonNull MaterialCardView rootView,
       @NonNull ImageButton btnOverflow, @NonNull Chip chipStatus, @NonNull View divider,
-      @NonNull TextView tvCatatanPreview, @NonNull TextView tvChecklist, @NonNull TextView tvFoto,
-      @NonNull TextView tvMesinName, @NonNull TextView tvOperator, @NonNull TextView tvShift,
-      @NonNull TextView tvTimestamp) {
+      @NonNull ShapeableImageView imgPreview, @NonNull TextView tvCatatanPreview,
+      @NonNull TextView tvChecklist, @NonNull TextView tvFoto, @NonNull TextView tvMesinName,
+      @NonNull TextView tvOperator, @NonNull TextView tvShift, @NonNull TextView tvTimestamp) {
     this.rootView = rootView;
     this.btnOverflow = btnOverflow;
     this.chipStatus = chipStatus;
     this.divider = divider;
+    this.imgPreview = imgPreview;
     this.tvCatatanPreview = tvCatatanPreview;
     this.tvChecklist = tvChecklist;
     this.tvFoto = tvFoto;
@@ -114,6 +119,12 @@ public final class ItemReportHistoryBinding implements ViewBinding {
         break missingId;
       }
 
+      id = R.id.imgPreview;
+      ShapeableImageView imgPreview = ViewBindings.findChildViewById(rootView, id);
+      if (imgPreview == null) {
+        break missingId;
+      }
+
       id = R.id.tvCatatanPreview;
       TextView tvCatatanPreview = ViewBindings.findChildViewById(rootView, id);
       if (tvCatatanPreview == null) {
@@ -157,8 +168,8 @@ public final class ItemReportHistoryBinding implements ViewBinding {
       }
 
       return new ItemReportHistoryBinding((MaterialCardView) rootView, btnOverflow, chipStatus,
-          divider, tvCatatanPreview, tvChecklist, tvFoto, tvMesinName, tvOperator, tvShift,
-          tvTimestamp);
+          divider, imgPreview, tvCatatanPreview, tvChecklist, tvFoto, tvMesinName, tvOperator,
+          tvShift, tvTimestamp);
     }
     String missingId = rootView.getResources().getResourceName(id);
     throw new NullPointerException("Missing required view with ID: ".concat(missingId));

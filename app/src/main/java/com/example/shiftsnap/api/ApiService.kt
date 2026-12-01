@@ -40,4 +40,16 @@ interface ApiService {
     suspend fun getReportById(
         @Path("id") reportId: String
     ): Response<MachineReportResponse>
+
+    // ── Absensi ───────────────────────────────────────────────────────────────
+
+    @POST("attendance")
+    suspend fun submitAttendance(
+        @Body request: AttendanceRequest
+    ): Response<AttendanceResponse>
+
+    @GET("attendance")
+    suspend fun getAttendance(
+        @Query("operator_id") operatorId: String
+    ): Response<AttendanceListResponse>
 }

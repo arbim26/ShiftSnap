@@ -138,6 +138,10 @@ id imgFotoKerja
 id imgFotoLokasi
 id imgFotoPreview
 id imgFotoWajah
+id imgKerja
+id imgLokasi
+id imgPreview
+id imgWajah
 id layoutEmpty
 id layoutFotoEmpty
 id layoutLokasiEmpty
@@ -156,6 +160,7 @@ id rowShift
 id rvReports
 id spinnerShift
 id spinnerShiftAbsen
+id tabFilter
 id tilCatatan
 id tilNamaMesin
 id tilOperatorId
@@ -163,7 +168,7 @@ id tilPassword
 id tilPekerjaan
 id tilShift
 id tilShiftAbsen
-id toggleJenisAbsen
+id toggleTipeAbsen
 id toolbar
 id tvAbsenMasukInfo
 id tvAbsenNama
@@ -187,8 +192,12 @@ id tvDetailSuhu
 id tvDetailTimestamp
 id tvFoto
 id tvFotoStatus
+id tvInfo
 id tvKoordinat
 id tvLabel
+id tvLabelFotoKerja
+id tvLabelFotoLokasi
+id tvLabelFotoWajah
 id tvLokasiError
 id tvMesinName
 id tvOperator
@@ -197,8 +206,10 @@ id tvShift
 id tvStatusError
 id tvTanggal
 id tvTimestamp
+id tvTitle
 id tvValue
 id tvWajahError
+id tvWaktu
 layout activity_attendance
 layout activity_detail_report
 layout activity_form_report
@@ -206,6 +217,7 @@ layout activity_login
 layout activity_main
 layout activity_recap_list
 layout activity_report_detail
+layout dialog_attendance_detail
 layout item_detail_row
 layout item_report_history
 menu main_menu

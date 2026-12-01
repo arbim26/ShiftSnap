@@ -103,7 +103,7 @@ public final class ActivityAttendanceBinding implements ViewBinding {
   public final TextInputLayout tilShiftAbsen;
 
   @NonNull
-  public final MaterialButtonToggleGroup toggleJenisAbsen;
+  public final MaterialButtonToggleGroup toggleTipeAbsen;
 
   @NonNull
   public final MaterialToolbar toolbar;
@@ -139,7 +139,7 @@ public final class ActivityAttendanceBinding implements ViewBinding {
       @NonNull LinearLayout layoutLokasiEmpty, @NonNull LinearLayout layoutWajahEmpty,
       @NonNull WebView mapView, @NonNull AutoCompleteTextView spinnerShiftAbsen,
       @NonNull TextInputLayout tilPekerjaan, @NonNull TextInputLayout tilShiftAbsen,
-      @NonNull MaterialButtonToggleGroup toggleJenisAbsen, @NonNull MaterialToolbar toolbar,
+      @NonNull MaterialButtonToggleGroup toggleTipeAbsen, @NonNull MaterialToolbar toolbar,
       @NonNull TextView tvAbsenNama, @NonNull TextView tvAbsenStatus,
       @NonNull TextView tvAbsenWaktu, @NonNull TextView tvKoordinat,
       @NonNull TextView tvLokasiError, @NonNull TextView tvWajahError) {
@@ -168,7 +168,7 @@ public final class ActivityAttendanceBinding implements ViewBinding {
     this.spinnerShiftAbsen = spinnerShiftAbsen;
     this.tilPekerjaan = tilPekerjaan;
     this.tilShiftAbsen = tilShiftAbsen;
-    this.toggleJenisAbsen = toggleJenisAbsen;
+    this.toggleTipeAbsen = toggleTipeAbsen;
     this.toolbar = toolbar;
     this.tvAbsenNama = tvAbsenNama;
     this.tvAbsenStatus = tvAbsenStatus;
@@ -349,9 +349,9 @@ public final class ActivityAttendanceBinding implements ViewBinding {
         break missingId;
       }
 
-      id = R.id.toggleJenisAbsen;
-      MaterialButtonToggleGroup toggleJenisAbsen = ViewBindings.findChildViewById(rootView, id);
-      if (toggleJenisAbsen == null) {
+      id = R.id.toggleTipeAbsen;
+      MaterialButtonToggleGroup toggleTipeAbsen = ViewBindings.findChildViewById(rootView, id);
+      if (toggleTipeAbsen == null) {
         break missingId;
       }
 
@@ -402,7 +402,7 @@ public final class ActivityAttendanceBinding implements ViewBinding {
           cardFotoLokasi, cardFotoWajah, cardInfo, cardLokasiPreview, cardPekerjaan,
           cardWajahPreview, chipLokasiAttached, chipWajahAttached, etPekerjaan, imgFotoKerja,
           imgFotoLokasi, imgFotoWajah, layoutLokasiEmpty, layoutWajahEmpty, mapView,
-          spinnerShiftAbsen, tilPekerjaan, tilShiftAbsen, toggleJenisAbsen, toolbar, tvAbsenNama,
+          spinnerShiftAbsen, tilPekerjaan, tilShiftAbsen, toggleTipeAbsen, toolbar, tvAbsenNama,
           tvAbsenStatus, tvAbsenWaktu, tvKoordinat, tvLokasiError, tvWajahError);
     }
     String missingId = rootView.getResources().getResourceName(id);

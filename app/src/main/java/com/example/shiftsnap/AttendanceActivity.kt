@@ -41,6 +41,9 @@ import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import androidx.lifecycle.lifecycleScope
+import com.example.shiftsnap.api.ApiClient
+import com.example.shiftsnap.api.sendAttendanceToBackend
 
 class AttendanceActivity : AppCompatActivity() {
 
@@ -49,7 +52,7 @@ class AttendanceActivity : AppCompatActivity() {
     private lateinit var tvNama: TextView
     private lateinit var tvWaktu: TextView
     private lateinit var tvStatus: TextView
-    private lateinit var toggleJenis: MaterialButtonToggleGroup
+    private lateinit var toggleTipe: MaterialButtonToggleGroup
     private lateinit var btnMasuk: MaterialButton
     private lateinit var tilShift: TextInputLayout
     private lateinit var spinnerShift: AutoCompleteTextView
@@ -183,7 +186,7 @@ class AttendanceActivity : AppCompatActivity() {
         tvNama           = findViewById(R.id.tvAbsenNama)
         tvWaktu          = findViewById(R.id.tvAbsenWaktu)
         tvStatus         = findViewById(R.id.tvAbsenStatus)
-        toggleJenis      = findViewById(R.id.toggleJenisAbsen)
+        toggleTipe       = findViewById(R.id.toggleTipeAbsen)
         btnMasuk         = findViewById(R.id.btnAbsenMasuk)
         tilShift         = findViewById(R.id.tilShiftAbsen)
         spinnerShift     = findViewById(R.id.spinnerShiftAbsen)
@@ -239,10 +242,10 @@ class AttendanceActivity : AppCompatActivity() {
         val sudahMasuk = repo.todayMasuk(operatorId) != null
         btnMasuk.isEnabled = !sudahMasuk
 
-        val jenis = intent.getStringExtra(EXTRA_JENIS)
+        val tipe = intent.getStringExtra(EXTRA_TIPE)
             ?: if (sudahMasuk) AttendanceRecord.PULANG else AttendanceRecord.MASUK
-        toggleJenis.check(
-            if (jenis == AttendanceRecord.PULANG) R.id.btnAbsenPulang else R.id.btnAbsenMasuk
+        toggleTipe.check(
+            if (tipe == AttendanceRecord.PULANG) R.id.btnAbsenPulang else R.id.btnAbsenMasuk
         )
     }
 
@@ -275,16 +278,16 @@ class AttendanceActivity : AppCompatActivity() {
             }
         }
 
-        toggleJenis.addOnButtonCheckedListener { _, _, isChecked ->
-            if (isChecked) updateJenisUi()
+        toggleTipe.addOnButtonCheckedListener { _, _, isChecked ->
+            if (isChecked) updateTipeUi()
         }
-        updateJenisUi()
+        updateTipeUi()
 
         btnKirim.setOnClickListener { submitAttendance() }
     }
 
-    private fun updateJenisUi() {
-        val pulang = toggleJenis.checkedButtonId == R.id.btnAbsenPulang
+    private fun updateTipeUi() {
+        val pulang = toggleTipe.checkedButtonId == R.id.btnAbsenPulang
         cardPekerjaan.visibility = if (pulang) View.VISIBLE else View.GONE
         if (pulang) {
             val shiftHariIni = repo.todayShift(operatorId)
@@ -448,7 +451,7 @@ class AttendanceActivity : AppCompatActivity() {
         if (wajahUri == null)  { tvWajahError.visibility  = View.VISIBLE; valid = false }
 
         val shiftDipilih = spinnerShift.text?.toString()?.trim().orEmpty()
-        val isMasuk = toggleJenis.checkedButtonId == R.id.btnAbsenMasuk
+        val isMasuk = toggleTipe.checkedButtonId == R.id.btnAbsenMasuk
         if (isMasuk && shiftDipilih.isEmpty()) {
             tilShift.error = "Pilih shift terlebih dahulu"
             valid = false
@@ -460,15 +463,15 @@ class AttendanceActivity : AppCompatActivity() {
         }
         if (!valid) return
 
-        val jenis = if (toggleJenis.checkedButtonId == R.id.btnAbsenMasuk)
+        val tipe = if (toggleTipe.checkedButtonId == R.id.btnAbsenMasuk)
             AttendanceRecord.MASUK else AttendanceRecord.PULANG
         val loc = currentLocation!!
 
-        if (jenis == AttendanceRecord.MASUK && repo.todayMasuk(operatorId) != null) {
+        if (tipe == AttendanceRecord.MASUK && repo.todayMasuk(operatorId) != null) {
             Toast.makeText(this, "Kamu sudah absen masuk hari ini", Toast.LENGTH_LONG).show()
             return
         }
-        if (jenis == AttendanceRecord.PULANG) {
+        if (tipe == AttendanceRecord.PULANG) {
             if (repo.todayMasuk(operatorId) == null) {
                 Toast.makeText(this, "Absen masuk dulu sebelum absen pulang", Toast.LENGTH_LONG).show()
                 return
@@ -480,7 +483,7 @@ class AttendanceActivity : AppCompatActivity() {
         }
 
         var pekerjaan: String? = null
-        if (jenis == AttendanceRecord.PULANG) {
+        if (tipe == AttendanceRecord.PULANG) {
             pekerjaan = etPekerjaan.text?.toString()?.trim().orEmpty()
             if (pekerjaan.isEmpty()) {
                 tilPekerjaan.error = "Isi dulu pekerjaan yang dikerjakan hari ini"
@@ -492,19 +495,27 @@ class AttendanceActivity : AppCompatActivity() {
 
         val record = AttendanceRecord(
             operatorId    = operatorId,
-            jenis         = jenis,
+            tipe          = tipe,
             latitude      = loc.latitude,
             longitude     = loc.longitude,
             fotoLokasiUri = lokasiUri.toString(),
             fotoWajahUri  = wajahUri.toString(),
             laporanKerja  = pekerjaan,
             fotoKerjaUri  = kerjaUri?.toString(),
-            shift         = if (jenis == AttendanceRecord.MASUK) shiftDipilih else null
+            shift         = if (tipe == AttendanceRecord.MASUK) shiftDipilih else null
         )
         repo.add(record)
 
+        sendAttendanceToBackend(
+            apiService = ApiClient.instance,
+            record     = record,
+            scope      = lifecycleScope,
+            onSuccess  = { Toast.makeText(this, "Absensi tersimpan ke server ✓", Toast.LENGTH_SHORT).show() },
+            onError    = { Toast.makeText(this, "Absensi tersimpan lokal (offline)", Toast.LENGTH_SHORT).show() }
+        )
+
         setResult(RESULT_OK, Intent().apply {
-            putExtra(RESULT_JENIS,       record.jenis)
+            putExtra(RESULT_TIPE,        record.tipe)
             putExtra(RESULT_WAKTU,       record.timestamp)
             putExtra(RESULT_FOTO_LOKASI, record.fotoLokasiUri)
             putExtra(RESULT_FOTO_WAJAH,  record.fotoWajahUri)
@@ -512,10 +523,13 @@ class AttendanceActivity : AppCompatActivity() {
             putExtra(RESULT_LNG,         record.longitude)
         })
 
-        val label = if (jenis == AttendanceRecord.MASUK) "masuk" else "pulang"
+        val label = if (tipe == AttendanceRecord.MASUK) "masuk" else "pulang"
         Toast.makeText(this, "Absen $label berhasil disimpan", Toast.LENGTH_SHORT).show()
         finish()
+
+
     }
+
 
     // ── Izin ────────────────────────────────────────────────
     private fun hasPermission(permission: String) =
@@ -541,8 +555,8 @@ class AttendanceActivity : AppCompatActivity() {
 
     companion object {
         const val EXTRA_OPERATOR_NAME = "extra_operator_name"
-        const val EXTRA_JENIS         = "extra_jenis"
-        const val RESULT_JENIS        = "result_jenis"
+        const val EXTRA_TIPE          = "extra_tipe"
+        const val RESULT_TIPE         = "result_tipe"
         const val RESULT_WAKTU        = "result_waktu"
         const val RESULT_FOTO_LOKASI  = "result_foto_lokasi"
         const val RESULT_FOTO_WAJAH   = "result_foto_wajah"

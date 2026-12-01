@@ -1,6 +1,7 @@
 package com.example.shiftsnap.api
 
 import android.util.Log
+import com.example.shiftsnap.model.AttendanceRecord
 import com.example.shiftsnap.model.ReportHistory
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -32,11 +33,20 @@ private const val TAG = "ShiftSnap-API"
 fun ReportHistory.toApiRequest(): MachineReportRequest =
     MachineReportRequest(
         operatorId    = operatorId,
+        idPegawai     = operatorId,
         machineName   = namaMesin,
+        namaMesin     = namaMesin,
         shift         = shift,
         machineStatus = statusMesin,
+        statusMesin   = statusMesin,
+        cekPelumas    = cekPelumas,
+        cekSuhu       = cekSuhu,
+        cekListrik    = cekListrik,
+        cekBersih     = cekBersih,
         notes         = catatan,
+        catatan       = catatan,
         hasPhoto      = fotoTerlampir,
+        fotoUri       = fotoUri,
         reportedAt    = timestamp
     )
 
@@ -67,8 +77,8 @@ fun sendReportToBackend(
 
             if (response.isSuccessful) {
                 val body = response.body()
-                if (body != null && body.success) {
-                    Log.i(TAG, "Laporan berhasil dikirim. Server ID: ${body.reportId}")
+                if (body != null && body.isSuccess) {
+                    Log.i(TAG, "Laporan berhasil dikirim. Server ID: ${body.displayReportId}")
                     onSuccess(body)
                 } else {
                     val msg = body?.message ?: "Respons server tidak valid"
@@ -111,3 +121,59 @@ fun sendReportToBackend(
  */
 @Suppress("unused", "KDocUnresolvedReference")
 fun usageExample() { /* lihat komentar di atas */ }
+
+/**
+ * Mengirim satu record absensi ke backend menggunakan Coroutine.
+ *
+ * @param apiService  Instance [ApiService] dari [ApiClient].
+ * @param record      Record absensi yang akan dikirim.
+ * @param scope       CoroutineScope pemanggil (defaultnya lifecycleScope Activity).
+ * @param onSuccess   Callback sukses – dipanggil di Main thread dengan response body.
+ * @param onError     Callback gagal  – dipanggil di Main thread dengan pesan error.
+ */
+fun sendAttendanceToBackend(
+    apiService: ApiService,
+    record:     AttendanceRecord,
+    scope:      CoroutineScope = CoroutineScope(Dispatchers.Main),
+    onSuccess:  (AttendanceResponse) -> Unit = {},
+    onError:    (String) -> Unit = {}
+) {
+    scope.launch {
+        try {
+            Log.d(TAG, "Mengirim absensi: ${record.tipe} – ${record.operatorId}")
+
+            val request = AttendanceRequest(
+                operatorId = record.operatorId,
+                tipe       = record.tipe,
+                latitude   = record.latitude,
+                longitude  = record.longitude,
+                shift      = record.shift
+            )
+
+            val response = withContext(Dispatchers.IO) {
+                apiService.submitAttendance(request)
+            }
+
+            if (response.isSuccessful) {
+                val body = response.body()
+                if (body != null && body.success) {
+                    Log.i(TAG, "Absensi berhasil dikirim. Server ID: ${body.attendanceId}")
+                    onSuccess(body)
+                } else {
+                    val msg = body?.message ?: "Respons server tidak valid"
+                    Log.w(TAG, "Server menolak absensi: $msg")
+                    onError(msg)
+                }
+            } else {
+                val msg = "HTTP ${response.code()} – ${response.message()}"
+                Log.e(TAG, "Gagal: $msg")
+                onError(msg)
+            }
+
+        } catch (e: Exception) {
+            val msg = e.localizedMessage ?: "Koneksi gagal"
+            Log.e(TAG, "Exception saat mengirim absensi", e)
+            onError(msg)
+        }
+    }
+}

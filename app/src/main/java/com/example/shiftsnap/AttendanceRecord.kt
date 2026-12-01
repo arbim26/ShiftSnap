@@ -9,7 +9,7 @@ import java.util.UUID
 data class AttendanceRecord(
     val id: String = UUID.randomUUID().toString(),
     val operatorId: String,
-    val jenis: String,                       // MASUK / PULANG
+    val tipe: String,                       // MASUK / PULANG
     val timestamp: Long = System.currentTimeMillis(),
     val latitude: Double,
     val longitude: Double,
@@ -20,10 +20,9 @@ data class AttendanceRecord(
     val shift: String? = null                // dipilih saat MASUK (lihat SHIFT_OPTIONS)
 ) {
     companion object {
-        const val MASUK = "MASUK"
-        const val PULANG = "PULANG"
+        const val MASUK  = "masuk"    // ← was "MASUK"
+        const val PULANG = "pulang"   // ← was "PULANG"
 
-        // Satu sumber daftar shift, dipakai layar absen dan form laporan.
         val SHIFT_OPTIONS = listOf(
             "Shift 1 – Pagi  (06.00–14.00)",
             "Shift 2 – Siang (14.00–22.00)",

@@ -40,10 +40,10 @@ class AttendanceRepository(context: Context) {
      */
     fun todayMasuk(operatorId: String): AttendanceRecord? {
         val mine = all().filter { it.operatorId == operatorId }
-        val masuk = mine.lastOrNull { it.jenis == AttendanceRecord.MASUK } ?: return null
+        val masuk = mine.lastOrNull { it.tipe == AttendanceRecord.MASUK } ?: return null
         if (isToday(masuk.timestamp)) return masuk
         val sudahPulang = mine.any {
-            it.jenis == AttendanceRecord.PULANG && it.timestamp > masuk.timestamp
+            it.tipe == AttendanceRecord.PULANG && it.timestamp > masuk.timestamp
         }
         val masihBerjalan = System.currentTimeMillis() - masuk.timestamp < MAKS_SESI_MS
         return if (!sudahPulang && masihBerjalan) masuk else null
@@ -54,7 +54,7 @@ class AttendanceRepository(context: Context) {
         val masuk = todayMasuk(operatorId) ?: return null
         return all().lastOrNull {
             it.operatorId == operatorId &&
-                    it.jenis == AttendanceRecord.PULANG &&
+                    it.tipe == AttendanceRecord.PULANG &&
                     it.timestamp > masuk.timestamp
         }
     }
@@ -92,7 +92,7 @@ class AttendanceRepository(context: Context) {
     private fun toJson(r: AttendanceRecord) = JSONObject().apply {
         put("id", r.id)
         put("operatorId", r.operatorId)
-        put("jenis", r.jenis)
+        put("tipe", r.tipe)
         put("timestamp", r.timestamp)
         put("latitude", r.latitude)
         put("longitude", r.longitude)
@@ -106,7 +106,7 @@ class AttendanceRepository(context: Context) {
     private fun fromJson(o: JSONObject) = AttendanceRecord(
         id = o.getString("id"),
         operatorId = o.getString("operatorId"),
-        jenis = o.getString("jenis"),
+        tipe = if (o.has("tipe")) o.getString("tipe") else o.optString("jenis", AttendanceRecord.MASUK),
         timestamp = o.getLong("timestamp"),
         latitude = o.getDouble("latitude"),
         longitude = o.getDouble("longitude"),

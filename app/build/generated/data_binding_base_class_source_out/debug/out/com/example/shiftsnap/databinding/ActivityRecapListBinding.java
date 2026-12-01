@@ -15,6 +15,7 @@ import com.example.shiftsnap.R;
 import com.google.android.material.appbar.AppBarLayout;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton;
+import com.google.android.material.tabs.TabLayout;
 import java.lang.NullPointerException;
 import java.lang.Override;
 import java.lang.String;
@@ -36,17 +37,21 @@ public final class ActivityRecapListBinding implements ViewBinding {
   public final RecyclerView rvReports;
 
   @NonNull
+  public final TabLayout tabFilter;
+
+  @NonNull
   public final MaterialToolbar toolbar;
 
   private ActivityRecapListBinding(@NonNull CoordinatorLayout rootView,
       @NonNull AppBarLayout appBarLayout, @NonNull ExtendedFloatingActionButton fabNewReport,
       @NonNull LinearLayout layoutEmpty, @NonNull RecyclerView rvReports,
-      @NonNull MaterialToolbar toolbar) {
+      @NonNull TabLayout tabFilter, @NonNull MaterialToolbar toolbar) {
     this.rootView = rootView;
     this.appBarLayout = appBarLayout;
     this.fabNewReport = fabNewReport;
     this.layoutEmpty = layoutEmpty;
     this.rvReports = rvReports;
+    this.tabFilter = tabFilter;
     this.toolbar = toolbar;
   }
 
@@ -101,6 +106,12 @@ public final class ActivityRecapListBinding implements ViewBinding {
         break missingId;
       }
 
+      id = R.id.tabFilter;
+      TabLayout tabFilter = ViewBindings.findChildViewById(rootView, id);
+      if (tabFilter == null) {
+        break missingId;
+      }
+
       id = R.id.toolbar;
       MaterialToolbar toolbar = ViewBindings.findChildViewById(rootView, id);
       if (toolbar == null) {
@@ -108,7 +119,7 @@ public final class ActivityRecapListBinding implements ViewBinding {
       }
 
       return new ActivityRecapListBinding((CoordinatorLayout) rootView, appBarLayout, fabNewReport,
-          layoutEmpty, rvReports, toolbar);
+          layoutEmpty, rvReports, tabFilter, toolbar);
     }
     String missingId = rootView.getResources().getResourceName(id);
     throw new NullPointerException("Missing required view with ID: ".concat(missingId));

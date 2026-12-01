@@ -136,6 +136,22 @@
             app:layout_constraintTop_toBottomOf="@id/tvChecklist"
             tools:text="Suhu mesin sedikit melebihi batas normal, perlu dicek sebelum shift berikutnya." />
 
+        <!-- ── Foto Preview Thumbnail ────────────────────────────────────────── -->
+
+        <com.google.android.material.imageview.ShapeableImageView
+            android:id="@+id/imgPreview"
+            android:layout_width="match_parent"
+            android:layout_height="160dp"
+            android:layout_marginTop="10dp"
+            android:contentDescription="Foto Laporan"
+            android:scaleType="centerCrop"
+            android:visibility="gone"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/tvCatatanPreview"
+            app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Medium"
+            tools:visibility="visible" />
+
         <!-- ── Footer: Operator ID ──────────────────────────────────────────── -->
 
         <TextView
@@ -147,7 +163,7 @@
             android:textColor="?attr/colorOutline"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/tvCatatanPreview"
+            app:layout_constraintTop_toBottomOf="@id/imgPreview"
             tools:text="Operator: OPR001" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
