@@ -15,6 +15,7 @@ import com.example.shiftsnap.R;
 import com.google.android.material.appbar.AppBarLayout;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton;
+import com.google.android.material.progressindicator.LinearProgressIndicator;
 import com.google.android.material.tabs.TabLayout;
 import java.lang.NullPointerException;
 import java.lang.Override;
@@ -34,6 +35,9 @@ public final class ActivityRecapListBinding implements ViewBinding {
   public final LinearLayout layoutEmpty;
 
   @NonNull
+  public final LinearProgressIndicator progressLoading;
+
+  @NonNull
   public final RecyclerView rvReports;
 
   @NonNull
@@ -44,12 +48,14 @@ public final class ActivityRecapListBinding implements ViewBinding {
 
   private ActivityRecapListBinding(@NonNull CoordinatorLayout rootView,
       @NonNull AppBarLayout appBarLayout, @NonNull ExtendedFloatingActionButton fabNewReport,
-      @NonNull LinearLayout layoutEmpty, @NonNull RecyclerView rvReports,
-      @NonNull TabLayout tabFilter, @NonNull MaterialToolbar toolbar) {
+      @NonNull LinearLayout layoutEmpty, @NonNull LinearProgressIndicator progressLoading,
+      @NonNull RecyclerView rvReports, @NonNull TabLayout tabFilter,
+      @NonNull MaterialToolbar toolbar) {
     this.rootView = rootView;
     this.appBarLayout = appBarLayout;
     this.fabNewReport = fabNewReport;
     this.layoutEmpty = layoutEmpty;
+    this.progressLoading = progressLoading;
     this.rvReports = rvReports;
     this.tabFilter = tabFilter;
     this.toolbar = toolbar;
@@ -100,6 +106,12 @@ public final class ActivityRecapListBinding implements ViewBinding {
         break missingId;
       }
 
+      id = R.id.progressLoading;
+      LinearProgressIndicator progressLoading = ViewBindings.findChildViewById(rootView, id);
+      if (progressLoading == null) {
+        break missingId;
+      }
+
       id = R.id.rvReports;
       RecyclerView rvReports = ViewBindings.findChildViewById(rootView, id);
       if (rvReports == null) {
@@ -119,7 +131,7 @@ public final class ActivityRecapListBinding implements ViewBinding {
       }
 
       return new ActivityRecapListBinding((CoordinatorLayout) rootView, appBarLayout, fabNewReport,
-          layoutEmpty, rvReports, tabFilter, toolbar);
+          layoutEmpty, progressLoading, rvReports, tabFilter, toolbar);
     }
     String missingId = rootView.getResources().getResourceName(id);
     throw new NullPointerException("Missing required view with ID: ".concat(missingId));

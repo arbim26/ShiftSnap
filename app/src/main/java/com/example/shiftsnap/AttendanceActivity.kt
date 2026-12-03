@@ -25,6 +25,8 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import com.example.shiftsnap.model.AttendanceRecord
 import com.example.shiftsnap.model.AttendanceRepository
+import com.example.shiftsnap.model.ReportRepository
+import com.example.shiftsnap.api.fetchHistoryFromBackend
 import com.google.android.gms.location.LocationCallback
 import com.google.android.gms.location.LocationRequest
 import com.google.android.gms.location.LocationResult
@@ -154,20 +156,46 @@ class AttendanceActivity : AppCompatActivity() {
         repo = AttendanceRepository(this)
         operatorId = SessionManager(this).getOperatorId()
 
+        bindViews()
+        setupHeader()
+        setupListeners()
+
+        syncFromBackend()
+
         if (repo.todayPulang(operatorId) != null) {
             Toast.makeText(this, "Absensi hari ini sudah selesai", Toast.LENGTH_LONG).show()
             finish()
             return
         }
 
-        bindViews()
-        setupHeader()
-        setupListeners()
-
         ensurePermissions(Manifest.permission.ACCESS_FINE_LOCATION) {
             fetchLocation()
             startLocationUpdates()
         }
+    }
+
+    private fun syncFromBackend() {
+        fetchHistoryFromBackend(
+            apiService = ApiClient.instance,
+            operatorId = operatorId,
+            scope = lifecycleScope,
+            onSuccess = { apiReports, apiAttendance ->
+                if (apiAttendance.isNotEmpty()) {
+                    repo.syncFromApi(apiAttendance)
+                }
+                if (apiReports.isNotEmpty()) {
+                    ReportRepository.syncFromApi(apiReports)
+                }
+                if (!isFinishing && !isDestroyed) {
+                    if (repo.todayPulang(operatorId) != null) {
+                        Toast.makeText(this@AttendanceActivity, "Absensi hari ini sudah selesai", Toast.LENGTH_LONG).show()
+                        finish()
+                    } else {
+                        setupHeader()
+                    }
+                }
+            }
+        )
     }
 
     override fun onResume() {

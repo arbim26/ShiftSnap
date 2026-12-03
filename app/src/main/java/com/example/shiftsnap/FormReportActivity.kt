@@ -87,6 +87,16 @@ class FormReportActivity : AppCompatActivity() {
         binding = ActivityFormReportBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
+        val editReportId = intent.getStringExtra(EXTRA_EDIT_REPORT_ID)
+        val operatorId = session.getOperatorId()
+
+        // Jika BUKAN mode edit, batasi harian 1 kali per akun
+        if (editReportId == null && ReportRepository.todayReport(operatorId) != null) {
+            Toast.makeText(this, "Kamu sudah membuat 1 laporan mesin hari ini", Toast.LENGTH_LONG).show()
+            finish()
+            return
+        }
+
         setupToolbar()
         setupShiftSpinner()
         setupFotoButton()

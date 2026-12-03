@@ -150,6 +150,7 @@ id mapView
 id menu_dark_mode
 id menu_logout
 id progressBar
+id progressLoading
 id rbBreakdown
 id rbMaintenance
 id rbNormal

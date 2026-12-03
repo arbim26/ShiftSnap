@@ -4,13 +4,16 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
-import android.view.View
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.lifecycle.lifecycleScope
+import com.example.shiftsnap.api.ApiClient
+import com.example.shiftsnap.api.fetchHistoryFromBackend
 import com.example.shiftsnap.databinding.ActivityMainBinding
 import com.example.shiftsnap.model.AttendanceRecord
 import com.example.shiftsnap.model.AttendanceRepository
+import com.example.shiftsnap.model.ReportRepository
 import com.google.android.material.snackbar.Snackbar
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -37,22 +40,37 @@ class MainActivity : AppCompatActivity() {
         setupClickListeners()
     }
 
-    // Refresh status absensi setiap kali halaman utama tampil lagi
-    // (termasuk setelah kembali dari AttendanceActivity).
     override fun onResume() {
         super.onResume()
         binding.tvTanggal.text = SimpleDateFormat("EEEE, dd MMMM yyyy", Locale("id", "ID"))
             .format(Date())
+        syncTodayDataFromDatabase()
         refreshAttendanceStatus()
     }
 
-    // Inflate menu via onCreateOptionsMenu (cara yang benar)
+    private fun syncTodayDataFromDatabase() {
+        val operatorId = session.getOperatorId()
+        fetchHistoryFromBackend(
+            apiService = ApiClient.instance,
+            operatorId = operatorId,
+            scope = lifecycleScope,
+            onSuccess = { apiReports, apiAttendance ->
+                if (apiReports.isNotEmpty()) {
+                    ReportRepository.syncFromApi(apiReports)
+                }
+                if (apiAttendance.isNotEmpty()) {
+                    attendanceRepo.syncFromApi(apiAttendance)
+                }
+                refreshAttendanceStatus()
+            }
+        )
+    }
+
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
         menuInflater.inflate(R.menu.main_menu, menu)
         return true
     }
 
-    // Handle klik menu item
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         return when (item.itemId) {
             R.id.menu_dark_mode -> {
@@ -100,9 +118,8 @@ class MainActivity : AppCompatActivity() {
         binding.cardRecap.setOnClickListener { navigateToRecap() }
     }
 
-    // ── Absensi ─────────────────────────────────────────────
+    // ── Absensi & Laporan Status ─────────────────────────────────────────────
 
-    /** Isi kartu "Absensi Hari Ini" dan ubah kartu aksi sesuai kondisi. */
     private fun refreshAttendanceStatus() {
         val id = session.getOperatorId()
         val masuk = attendanceRepo.todayMasuk(id)
@@ -113,8 +130,6 @@ class MainActivity : AppCompatActivity() {
         binding.tvAbsenPulangInfo.text =
             pulang?.let { "Pukul ${jamFormat.format(Date(it.timestamp))}" } ?: "Belum absen pulang"
 
-
-        // Chip status
         val (label, bg, fg) = when {
             pulang != null -> Triple("Selesai", R.color.status_normal_bg, R.color.status_normal_text)
             masuk != null -> Triple(
@@ -128,7 +143,6 @@ class MainActivity : AppCompatActivity() {
         binding.chipAbsenState.setChipBackgroundColorResource(bg)
         binding.chipAbsenState.setTextColor(getColor(fg))
 
-        // Kartu aksi: Masuk → Pulang → Selesai (terkunci)
         val selesai = pulang != null
         binding.cardAttendance.alpha = if (selesai) 0.5f else 1f
         binding.tvAttendanceTitle.text = when {
@@ -146,6 +160,9 @@ class MainActivity : AppCompatActivity() {
     private fun navigateToAttendance() {
         val operatorId = session.getOperatorId()
 
+        // Sync dulu dari database sebelum navigasi
+        syncTodayDataFromDatabase()
+
         // Sudah absen pulang → absensi hari ini selesai, tidak bisa absen lagi
         if (attendanceRepo.todayPulang(operatorId) != null) {
             Snackbar.make(
@@ -156,7 +173,6 @@ class MainActivity : AppCompatActivity() {
             return
         }
 
-        // Sudah masuk → buka tab Pulang, kalau belum → tab Masuk
         val tipe = if (attendanceRepo.todayMasuk(operatorId) != null)
             AttendanceRecord.PULANG else AttendanceRecord.MASUK
 
@@ -171,11 +187,25 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun navigateToNewReport() {
+        val operatorId = session.getOperatorId()
+
+        // Sync dulu dari database
+        syncTodayDataFromDatabase()
+
+        // Batasi 1 laporan per hari per akun
+        if (ReportRepository.todayReport(operatorId) != null) {
+            Snackbar.make(
+                binding.root,
+                "Kamu sudah membuat 1 laporan mesin hari ini",
+                Snackbar.LENGTH_SHORT
+            ).show()
+            return
+        }
+
         startActivity(Intent(this, FormReportActivity::class.java))
     }
 
     private fun navigateToRecap() {
         startActivity(Intent(this, RecapListActivity::class.java))
     }
-
 }

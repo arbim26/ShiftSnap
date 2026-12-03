@@ -1,11 +1,11 @@
 [
     {
-        "merged": "C:\\Users\\Aris NIC\\.gradle\\daemon\\9.3.0\\com.example.shiftsnap.app-debug-38:\\drawable_ic_person.xml.flat",
-        "source": "C:\\Users\\Aris NIC\\.gradle\\daemon\\9.3.0\\com.example.shiftsnap.app-main-40:\\drawable\\ic_person.xml"
-    },
-    {
         "merged": "C:\\Users\\Aris NIC\\.gradle\\daemon\\9.3.0\\com.example.shiftsnap.app-debug-38:\\drawable_ic_face.xml.flat",
         "source": "C:\\Users\\Aris NIC\\.gradle\\daemon\\9.3.0\\com.example.shiftsnap.app-main-40:\\drawable\\ic_face.xml"
+    },
+    {
+        "merged": "C:\\Users\\Aris NIC\\.gradle\\daemon\\9.3.0\\com.example.shiftsnap.app-debug-38:\\drawable_ic_person.xml.flat",
+        "source": "C:\\Users\\Aris NIC\\.gradle\\daemon\\9.3.0\\com.example.shiftsnap.app-main-40:\\drawable\\ic_person.xml"
     },
     {
         "merged": "C:\\Users\\Aris NIC\\.gradle\\daemon\\9.3.0\\com.example.shiftsnap.app-debug-38:\\layout_activity_main.xml.flat",
@@ -18,6 +18,10 @@
     {
         "merged": "C:\\Users\\Aris NIC\\.gradle\\daemon\\9.3.0\\com.example.shiftsnap.app-debug-38:\\drawable_ic_overflow_menu.xml.flat",
         "source": "C:\\Users\\Aris NIC\\.gradle\\daemon\\9.3.0\\com.example.shiftsnap.app-main-40:\\drawable\\ic_overflow_menu.xml"
+    },
+    {
+        "merged": "C:\\Users\\Aris NIC\\.gradle\\daemon\\9.3.0\\com.example.shiftsnap.app-debug-38:\\layout_dialog_attendance_detail.xml.flat",
+        "source": "C:\\Users\\Aris NIC\\.gradle\\daemon\\9.3.0\\com.example.shiftsnap.app-main-40:\\layout\\dialog_attendance_detail.xml"
     },
     {
         "merged": "C:\\Users\\Aris NIC\\.gradle\\daemon\\9.3.0\\com.example.shiftsnap.app-debug-38:\\drawable_ic_my_location.xml.flat",
@@ -56,10 +60,6 @@
         "source": "C:\\Users\\Aris NIC\\.gradle\\daemon\\9.3.0\\com.example.shiftsnap.app-main-40:\\layout\\activity_login.xml"
     },
     {
-        "merged": "com.example.shiftsnap.app-debug-38:/layout_dialog_attendance_detail.xml.flat",
-        "source": "com.example.shiftsnap.app-main-40:/layout/dialog_attendance_detail.xml"
-    },
-    {
         "merged": "C:\\Users\\Aris NIC\\.gradle\\daemon\\9.3.0\\com.example.shiftsnap.app-debug-38:\\drawable_ic_shedule.xml.flat",
         "source": "C:\\Users\\Aris NIC\\.gradle\\daemon\\9.3.0\\com.example.shiftsnap.app-main-40:\\drawable\\ic_shedule.xml"
     },
@@ -92,10 +92,6 @@
         "source": "C:\\Users\\Aris NIC\\.gradle\\daemon\\9.3.0\\com.example.shiftsnap.app-main-40:\\drawable\\bg_dot_pending.xml"
     },
     {
-        "merged": "com.example.shiftsnap.app-debug-38:/layout_item_report_history.xml.flat",
-        "source": "com.example.shiftsnap.app-main-40:/layout/item_report_history.xml"
-    },
-    {
         "merged": "C:\\Users\\Aris NIC\\.gradle\\daemon\\9.3.0\\com.example.shiftsnap.app-debug-38:\\drawable_ic_share.xml.flat",
         "source": "C:\\Users\\Aris NIC\\.gradle\\daemon\\9.3.0\\com.example.shiftsnap.app-main-40:\\drawable\\ic_share.xml"
     },
@@ -104,12 +100,12 @@
         "source": "C:\\Users\\Aris NIC\\.gradle\\daemon\\9.3.0\\com.example.shiftsnap.app-main-40:\\drawable\\ic_pin.xml"
     },
     {
-        "merged": "C:\\Users\\Aris NIC\\.gradle\\daemon\\9.3.0\\com.example.shiftsnap.app-debug-38:\\drawable_ic_open_in_new.xml.flat",
-        "source": "C:\\Users\\Aris NIC\\.gradle\\daemon\\9.3.0\\com.example.shiftsnap.app-main-40:\\drawable\\ic_open_in_new.xml"
-    },
-    {
         "merged": "C:\\Users\\Aris NIC\\.gradle\\daemon\\9.3.0\\com.example.shiftsnap.app-debug-38:\\layout_activity_recap_list.xml.flat",
         "source": "C:\\Users\\Aris NIC\\.gradle\\daemon\\9.3.0\\com.example.shiftsnap.app-main-40:\\layout\\activity_recap_list.xml"
+    },
+    {
+        "merged": "C:\\Users\\Aris NIC\\.gradle\\daemon\\9.3.0\\com.example.shiftsnap.app-debug-38:\\drawable_ic_open_in_new.xml.flat",
+        "source": "C:\\Users\\Aris NIC\\.gradle\\daemon\\9.3.0\\com.example.shiftsnap.app-main-40:\\drawable\\ic_open_in_new.xml"
     },
     {
         "merged": "C:\\Users\\Aris NIC\\.gradle\\daemon\\9.3.0\\com.example.shiftsnap.app-debug-38:\\layout_item_report_history.xml.flat",

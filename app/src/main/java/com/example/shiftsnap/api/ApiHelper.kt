@@ -156,8 +156,8 @@ fun sendAttendanceToBackend(
 
             if (response.isSuccessful) {
                 val body = response.body()
-                if (body != null && body.success) {
-                    Log.i(TAG, "Absensi berhasil dikirim. Server ID: ${body.attendanceId}")
+                if (body != null && (body.success == true || body.status.equals("success", ignoreCase = true) || body.status == "200")) {
+                    Log.i(TAG, "Absensi berhasil dikirim. Server ID: ${body.attendanceId ?: body.id}")
                     onSuccess(body)
                 } else {
                     val msg = body?.message ?: "Respons server tidak valid"
@@ -173,6 +173,51 @@ fun sendAttendanceToBackend(
         } catch (e: Exception) {
             val msg = e.localizedMessage ?: "Koneksi gagal"
             Log.e(TAG, "Exception saat mengirim absensi", e)
+            onError(msg)
+        }
+    }
+}
+
+/**
+ * Mengambil riwayat laporan & absensi dari database backend API.
+ */
+fun fetchHistoryFromBackend(
+    apiService: ApiService,
+    operatorId: String,
+    scope: CoroutineScope = CoroutineScope(Dispatchers.Main),
+    onSuccess: (List<ReportHistory>, List<AttendanceRecord>) -> Unit = { _, _ -> },
+    onError: (String) -> Unit = {}
+) {
+    scope.launch {
+        try {
+            Log.d(TAG, "Mengambil riwayat dari database backend untuk operator: $operatorId")
+
+            val reportsResponse = withContext(Dispatchers.IO) {
+                apiService.getReports(operatorId)
+            }
+            val attendanceResponse = withContext(Dispatchers.IO) {
+                apiService.getAttendance(operatorId)
+            }
+
+            val reportsList = mutableListOf<ReportHistory>()
+            if (reportsResponse.isSuccessful) {
+                val body = reportsResponse.body()
+                val items = body?.data ?: body?.reports ?: emptyList()
+                reportsList.addAll(items.map { it.toReportHistory() })
+            }
+
+            val attendanceList = mutableListOf<AttendanceRecord>()
+            if (attendanceResponse.isSuccessful) {
+                val body = attendanceResponse.body()
+                val items = body?.data ?: body?.attendance ?: emptyList()
+                attendanceList.addAll(items.map { it.toAttendanceRecord() })
+            }
+
+            Log.i(TAG, "Berhasil mengambil riwayat dari DB API: ${reportsList.size} laporan, ${attendanceList.size} absensi")
+            onSuccess(reportsList, attendanceList)
+        } catch (e: Exception) {
+            val msg = e.localizedMessage ?: "Gagal mengambil data dari database API"
+            Log.e(TAG, "Exception saat mengambil riwayat dari backend", e)
             onError(msg)
         }
     }

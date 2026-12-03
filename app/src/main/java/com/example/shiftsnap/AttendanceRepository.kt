@@ -81,6 +81,17 @@ class AttendanceRepository(context: Context) {
         prefs.edit().putString(KEY_RECORDS, arr.toString()).apply()
     }
 
+    /** Sync absensi dari Database API. */
+    fun syncFromApi(records: List<AttendanceRecord>) {
+        val existingMap = all().associateBy { it.id }.toMutableMap()
+        for (rec in records) {
+            existingMap[rec.id] = rec
+        }
+        val arr = JSONArray()
+        existingMap.values.forEach { arr.put(toJson(it)) }
+        prefs.edit().putString(KEY_RECORDS, arr.toString()).apply()
+    }
+
     // ── Util ────────────────────────────────────────────────
     private fun isToday(millis: Long): Boolean {
         val a = Calendar.getInstance().apply { timeInMillis = millis }

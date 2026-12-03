@@ -8,9 +8,11 @@ import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.shiftsnap.adapter.ReportHistoryAdapter
 import com.example.shiftsnap.api.ApiClient
+import com.example.shiftsnap.api.fetchHistoryFromBackend
 import com.example.shiftsnap.api.sendReportToBackend
 import com.example.shiftsnap.databinding.ActivityRecapListBinding
 import com.example.shiftsnap.model.AttendanceRecord
@@ -46,11 +48,13 @@ class RecapListActivity : AppCompatActivity() {
         setupRecyclerView()
         setupFab()
         refreshList()
+        fetchDataFromDatabase()
     }
 
     override fun onResume() {
         super.onResume()
         refreshList()
+        fetchDataFromDatabase()
     }
 
     // ── Toolbar ───────────────────────────────────────────────────────────────
@@ -105,6 +109,32 @@ class RecapListActivity : AppCompatActivity() {
             }
             .setNegativeButton("Batal", null)
             .show()
+    }
+
+    // ── Database Fetching & Sync ───────────────────────────────────────────────
+
+    private fun fetchDataFromDatabase() {
+        val operatorId = session.getOperatorId()
+        binding.progressLoading.visibility = View.VISIBLE
+
+        fetchHistoryFromBackend(
+            apiService = ApiClient.instance,
+            operatorId = operatorId,
+            scope = lifecycleScope,
+            onSuccess = { apiReports, apiAttendance ->
+                binding.progressLoading.visibility = View.GONE
+                if (apiReports.isNotEmpty()) {
+                    ReportRepository.syncFromApi(apiReports)
+                }
+                if (apiAttendance.isNotEmpty()) {
+                    attendanceRepo.syncFromApi(apiAttendance)
+                }
+                refreshList()
+            },
+            onError = { _ ->
+                binding.progressLoading.visibility = View.GONE
+            }
+        )
     }
 
     // ── RecyclerView & Combined History Filtering ──────────────────────────────

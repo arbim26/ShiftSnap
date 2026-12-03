@@ -1,11 +1,9 @@
 package com.example.shiftsnap.model
 
+import java.util.Calendar
+
 /**
- * Repository sederhana berbasis in-memory list.
- * Berfungsi sebagai "single source of truth" selama sesi aplikasi.
- *
- * Tahap produksi: ganti implementasi ini dengan Room Database atau
- * panggilan ke ApiService (lihat modul api/).
+ * Repository sederhana berbasis in-memory list + sync dari database API.
  */
 object ReportRepository {
 
@@ -17,7 +15,36 @@ object ReportRepository {
 
     /** Tambah laporan baru. */
     fun add(report: ReportHistory) {
-        _reports.add(0, report)
+        if (_reports.none { it.id == report.id }) {
+            _reports.add(0, report)
+        }
+    }
+
+    /** Laporan mesin hari ini untuk operator tertentu. */
+    fun todayReport(operatorId: String): ReportHistory? {
+        val todayCal = Calendar.getInstance()
+        return reports.find { r ->
+            (operatorId.isBlank() || r.operatorId.equals(operatorId, ignoreCase = true)) &&
+                    isToday(r.timestamp, todayCal)
+        }
+    }
+
+    private fun isToday(millis: Long, todayCal: Calendar): Boolean {
+        val cal = Calendar.getInstance().apply { timeInMillis = millis }
+        return cal.get(Calendar.YEAR) == todayCal.get(Calendar.YEAR) &&
+                cal.get(Calendar.DAY_OF_YEAR) == todayCal.get(Calendar.DAY_OF_YEAR)
+    }
+
+    /** Sync laporan dari Database API. */
+    fun syncFromApi(apiReports: List<ReportHistory>) {
+        for (report in apiReports) {
+            val idx = _reports.indexOfFirst { it.id == report.id }
+            if (idx != -1) {
+                _reports[idx] = report
+            } else {
+                _reports.add(report)
+            }
+        }
     }
 
     /** Hapus laporan berdasarkan ID. */

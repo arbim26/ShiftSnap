@@ -8,24 +8,8 @@
         "source": "C:\\Users\\Aris NIC\\.gradle\\daemon\\9.3.0\\com.example.shiftsnap.app-main-40:\\layout\\activity_recap_list.xml"
     },
     {
-        "merged": "C:\\Users\\Aris NIC\\.gradle\\daemon\\9.3.0\\com.example.shiftsnap.app-mergeDebugResources-37:\\layout\\item_report_history.xml",
-        "source": "C:\\Users\\Aris NIC\\.gradle\\daemon\\9.3.0\\com.example.shiftsnap.app-main-40:\\layout\\item_report_history.xml"
-    },
-    {
-        "merged": "com.example.shiftsnap.app-mergeDebugResources-37:/layout/activity_recap_list.xml",
-        "source": "com.example.shiftsnap.app-main-40:/layout/activity_recap_list.xml"
-    },
-    {
-        "merged": "com.example.shiftsnap.app-mergeDebugResources-37:/layout/item_report_history.xml",
-        "source": "com.example.shiftsnap.app-main-40:/layout/item_report_history.xml"
-    },
-    {
         "merged": "C:\\Users\\Aris NIC\\.gradle\\daemon\\9.3.0\\com.example.shiftsnap.app-mergeDebugResources-37:\\layout\\activity_detail_report.xml",
         "source": "C:\\Users\\Aris NIC\\.gradle\\daemon\\9.3.0\\com.example.shiftsnap.app-main-40:\\layout\\activity_detail_report.xml"
-    },
-    {
-        "merged": "com.example.shiftsnap.app-mergeDebugResources-37:/layout/dialog_attendance_detail.xml",
-        "source": "com.example.shiftsnap.app-main-40:/layout/dialog_attendance_detail.xml"
     },
     {
         "merged": "C:\\Users\\Aris NIC\\.gradle\\daemon\\9.3.0\\com.example.shiftsnap.app-mergeDebugResources-37:\\layout\\item_detail_row.xml",
@@ -40,8 +24,20 @@
         "source": "C:\\Users\\Aris NIC\\.gradle\\daemon\\9.3.0\\com.example.shiftsnap.app-main-40:\\layout\\activity_report_detail.xml"
     },
     {
+        "merged": "C:\\Users\\Aris NIC\\.gradle\\daemon\\9.3.0\\com.example.shiftsnap.app-mergeDebugResources-37:\\layout\\item_report_history.xml",
+        "source": "C:\\Users\\Aris NIC\\.gradle\\daemon\\9.3.0\\com.example.shiftsnap.app-main-40:\\layout\\item_report_history.xml"
+    },
+    {
         "merged": "C:\\Users\\Aris NIC\\.gradle\\daemon\\9.3.0\\com.example.shiftsnap.app-mergeDebugResources-37:\\layout\\activity_main.xml",
         "source": "C:\\Users\\Aris NIC\\.gradle\\daemon\\9.3.0\\com.example.shiftsnap.app-main-40:\\layout\\activity_main.xml"
+    },
+    {
+        "merged": "com.example.shiftsnap.app-mergeDebugResources-37:/layout/activity_recap_list.xml",
+        "source": "com.example.shiftsnap.app-main-40:/layout/activity_recap_list.xml"
+    },
+    {
+        "merged": "C:\\Users\\Aris NIC\\.gradle\\daemon\\9.3.0\\com.example.shiftsnap.app-mergeDebugResources-37:\\layout\\dialog_attendance_detail.xml",
+        "source": "C:\\Users\\Aris NIC\\.gradle\\daemon\\9.3.0\\com.example.shiftsnap.app-main-40:\\layout\\dialog_attendance_detail.xml"
     },
     {
         "merged": "C:\\Users\\Aris NIC\\.gradle\\daemon\\9.3.0\\com.example.shiftsnap.app-mergeDebugResources-37:\\layout\\activity_login.xml",
