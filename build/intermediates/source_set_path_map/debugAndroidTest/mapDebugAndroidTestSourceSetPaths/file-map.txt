@@ -1,0 +1,4 @@
+com.example.shiftsnap.test-androidTest-0 D:\Kuliah Semester 5\Mobile\ShiftSnap\app\build\generated\res\resValues\androidTest\debug
+com.example.shiftsnap.test-mergeDebugAndroidTestResources-1 D:\Kuliah Semester 5\Mobile\ShiftSnap\app\build\intermediates\incremental\debugAndroidTest\mergeDebugAndroidTestResources\merged.dir
+com.example.shiftsnap.test-mergeDebugAndroidTestResources-2 D:\Kuliah Semester 5\Mobile\ShiftSnap\app\build\intermediates\incremental\debugAndroidTest\mergeDebugAndroidTestResources\stripped.dir
+com.example.shiftsnap.test-debugAndroidTest-3 D:\Kuliah Semester 5\Mobile\ShiftSnap\app\build\intermediates\merged_res\debugAndroidTest\mergeDebugAndroidTestResources

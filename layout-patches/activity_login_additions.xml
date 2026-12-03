@@ -1,0 +1,26 @@
+<!--
+  PATCH: activity_login.xml
+  Tambahkan dua blok berikut di dalam LinearLayout card login,
+  SETELAH <MaterialButton android:id="@+id/btnLogin"> dan sebelum </LinearLayout>:
+-->
+
+<!-- Progress indicator saat sedang login ke API -->
+<ProgressBar
+    android:id="@+id/progressLogin"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:layout_gravity="center"
+    android:layout_marginTop="12dp"
+    android:visibility="gone"
+    style="?attr/progressBarStyle" />
+
+<!--
+  HAPUS (atau update text-nya) blok TextView demo hint di bawah ini,
+  karena login sekarang pakai backend GSM — bukan dummy credentials lagi:
+
+  <TextView
+      android:text="Demo: ID = OPR001 · Password = shift123"
+      ... />
+
+  Ganti dengan info server jika perlu, atau hapus seluruhnya.
+-->

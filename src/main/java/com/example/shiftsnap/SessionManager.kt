@@ -1,0 +1,86 @@
+package com.example.shiftsnap
+
+import android.content.Context
+import android.content.SharedPreferences
+
+class SessionManager(context: Context) {
+
+    private val prefs: SharedPreferences =
+        context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+
+    private val installTime: Long = try {
+        context.packageManager
+            .getPackageInfo(context.packageName, 0)
+            .firstInstallTime
+    } catch (e: Exception) { 0L }
+
+    companion object {
+        private const val PREF_NAME         = "ShiftSnapSession"
+        const val KEY_IS_LOGGED_IN          = "isLoggedIn"
+        const val KEY_OPERATOR_ID           = "operatorId"
+        const val KEY_OPERATOR_NAMA         = "operatorNama"
+        const val KEY_JABATAN               = "jabatan"
+        private const val KEY_TOKEN         = "jwtToken"
+        private const val KEY_TOKEN_EXPIRES = "tokenExpiresAt"
+        const val KEY_DARK_MODE             = "darkMode"
+        private const val KEY_LOGIN_TIME    = "loginTime"
+    }
+
+    fun saveLogin(
+        idPegawai: String,
+        nama:      String,
+        jabatan:   String,
+        token:     String,
+        expiresIn: Long = 3600L
+    ) {
+        val expiresAt = System.currentTimeMillis() + (expiresIn * 1000L)
+        prefs.edit()
+            .putBoolean(KEY_IS_LOGGED_IN,  true)
+            .putString(KEY_OPERATOR_ID,    idPegawai)
+            .putString(KEY_OPERATOR_NAMA,  nama)
+            .putString(KEY_JABATAN,        jabatan)
+            .putString(KEY_TOKEN,          token)
+            .putLong(KEY_TOKEN_EXPIRES,    expiresAt)
+            .putLong(KEY_LOGIN_TIME,       System.currentTimeMillis())
+            .apply()
+    }
+
+    fun isLoggedIn(): Boolean {
+        val loggedIn  = prefs.getBoolean(KEY_IS_LOGGED_IN, false)
+        val loginTime = prefs.getLong(KEY_LOGIN_TIME, 0L)
+        if (!loggedIn) return false
+        if (installTime > 0L && loginTime < installTime) {
+            logout(); return false
+        }
+        return true
+    }
+
+    fun getToken(): String? = prefs.getString(KEY_TOKEN, null)
+
+    fun isTokenExpired(): Boolean {
+        val exp = prefs.getLong(KEY_TOKEN_EXPIRES, 0L)
+        return exp > 0L && System.currentTimeMillis() > (exp - 60_000L)
+    }
+
+    fun getOperatorId():   String = prefs.getString(KEY_OPERATOR_ID,   "") ?: ""
+    fun getOperatorNama(): String = prefs.getString(KEY_OPERATOR_NAMA, "") ?: ""
+    fun getJabatan():      String = prefs.getString(KEY_JABATAN,       "") ?: ""
+
+    fun isDarkMode(): Boolean = prefs.getBoolean(KEY_DARK_MODE, false)
+
+    fun setDarkMode(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_DARK_MODE, enabled).apply()
+    }
+
+    fun logout() {
+        prefs.edit()
+            .remove(KEY_IS_LOGGED_IN)
+            .remove(KEY_OPERATOR_ID)
+            .remove(KEY_OPERATOR_NAMA)
+            .remove(KEY_JABATAN)
+            .remove(KEY_TOKEN)
+            .remove(KEY_TOKEN_EXPIRES)
+            .remove(KEY_LOGIN_TIME)
+            .apply()
+    }
+}

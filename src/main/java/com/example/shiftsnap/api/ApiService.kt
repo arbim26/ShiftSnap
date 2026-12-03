@@ -1,48 +1,64 @@
 package com.example.shiftsnap.api
 
+import okhttp3.MultipartBody
+import okhttp3.RequestBody
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.GET
+import retrofit2.http.Multipart
 import retrofit2.http.POST
+import retrofit2.http.Part
 import retrofit2.http.Path
 import retrofit2.http.Query
 
-// ═══════════════════════════════════════════════════════════════════════════════
-// ApiService.kt
-// Modul: com.example.shiftsnap.api
-//
-// Retrofit interface – mendefinisikan seluruh endpoint REST API ShiftSnap.
-// Base URL dikonfigurasi di ApiClient.kt.
-//
-// Konvensi:
-//  - Fungsi bersifat suspend → dipanggil dari Coroutine (lifecycleScope / viewModelScope)
-//  - Kembalikan Response<T> agar status HTTP dapat diperiksa (isSuccessful, code)
-// ═══════════════════════════════════════════════════════════════════════════════
-
 interface ApiService {
 
-    // ── Laporan ───────────────────────────────────────────────────────────────
+    // ── Auth GSM ─────────────────────────────────────────────────────────────
 
-    /**
-     * POST /reports
-     * Mengirimkan laporan kondisi mesin baru ke server.
-     *
-     * @param report Body request laporan (JSON).
-     * @return Response berisi [MachineReportResponse] dari server.
-     */
+    @POST("auth/login")
+    suspend fun login(
+        @Body body: LoginRequest
+    ): Response<LoginResponse>
+
+    @POST("auth/logout")
+    suspend fun logout(): Response<MessageResponse>
+
+    @POST("auth/refresh")
+    suspend fun refresh(): Response<RefreshResponse>
+
+    @GET("auth/me")
+    suspend fun me(): Response<MeResponse>
+
+    // ── Absensi GSM ──────────────────────────────────────────────────────────
+
+    @GET("absensi")
+    suspend fun getAbsensi(
+        @Query("tipe")     tipe:    String? = null,
+        @Query("per_page") perPage: Int     = 15
+    ): Response<AbsensiListResponse>
+
+    @GET("absensi/{id}")
+    suspend fun getAbsensiById(
+        @Path("id") id: Long
+    ): Response<AbsensiItemResponse>
+
+    @Multipart
+    @POST("absensi")
+    suspend fun postAbsensi(
+        @Part("tipe")        tipe:        RequestBody,
+        @Part("latitude")    latitude:    RequestBody,
+        @Part("longitude")   longitude:   RequestBody,
+        @Part("keterangan")  keterangan:  RequestBody? = null,
+        @Part             foto:        MultipartBody.Part? = null
+    ): Response<AbsensiItemResponse>
+
+    // ── Laporan Mesin ────────────────────────────────────────────────────────
+
     @POST("reports")
     suspend fun submitReport(
         @Body report: MachineReportRequest
     ): Response<MachineReportResponse>
 
-    /**
-     * GET /reports
-     * Mengambil seluruh daftar laporan milik satu operator.
-     *
-     * @param operatorId ID operator yang mengirim laporan.
-     * @param page       Halaman ke-n (default 1) untuk paginasi.
-     * @param limit      Jumlah item per halaman (default 20).
-     */
     @GET("reports")
     suspend fun getReports(
         @Query("operator_id") operatorId: String,
@@ -50,12 +66,6 @@ interface ApiService {
         @Query("limit")       limit:      Int = 20
     ): Response<ReportListResponse>
 
-    /**
-     * GET /reports/{id}
-     * Mengambil satu laporan berdasarkan ID server.
-     *
-     * @param reportId ID unik laporan yang ditetapkan server.
-     */
     @GET("reports/{id}")
     suspend fun getReportById(
         @Path("id") reportId: String

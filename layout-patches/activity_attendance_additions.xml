@@ -1,0 +1,13 @@
+<!--
+  PATCH: activity_attendance.xml
+  Tambahkan blok berikut TEPAT SETELAH <MaterialButton android:id="@+id/btnKirimAbsen">:
+-->
+
+<ProgressBar
+    android:id="@+id/progressKirimAbsen"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:layout_gravity="center"
+    android:layout_marginTop="8dp"
+    android:visibility="gone"
+    style="?attr/progressBarStyle" />

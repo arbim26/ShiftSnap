@@ -1,0 +1,228 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
+        android:background="?attr/colorPrimary"
+        app:titleTextColor="@android:color/white"
+        app:title="Presensi Operator" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:padding="16dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tvAbsenNama"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                android:text="Nama Operator" />
+
+            <TextView
+                android:id="@+id/tvAbsenWaktu"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textSize="14sp"
+                android:text="Waktu" />
+
+            <TextView
+                android:id="@+id/tvAbsenStatus"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:textSize="14sp"
+                android:text="Status" />
+
+            <com.google.android.material.button.MaterialButtonToggleGroup
+                android:id="@+id/toggleJenisAbsen"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                app:singleSelection="true">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnAbsenMasuk"
+                    style="?attr/materialButtonOutlinedStyle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Absen Masuk" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnAbsenPulang"
+                    style="?attr/materialButtonOutlinedStyle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Absen Pulang" />
+            </com.google.android.material.button.MaterialButtonToggleGroup>
+
+            <!-- Foto Lokasi -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="Foto Lokasi &amp; GPS"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvKoordinat"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Mencari koordinat..." />
+
+            <View
+                android:id="@+id/layoutLokasiEmpty"
+                android:layout_width="match_parent"
+                android:layout_height="120dp"
+                android:background="#EEEEEE"
+                android:layout_marginTop="8dp" />
+
+            <ImageView
+                android:id="@+id/imgFotoLokasi"
+                android:layout_width="match_parent"
+                android:layout_height="200dp"
+                android:scaleType="centerCrop"
+                android:visibility="gone"
+                android:layout_marginTop="8dp" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipLokasiAttached"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Foto Lokasi Terlampir"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/tvLokasiError"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="@android:color/holo_red_dark"
+                android:text="Foto lokasi wajib diambil"
+                android:visibility="gone" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnAmbilFotoLokasi"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Ambil Foto Lokasi" />
+
+            <!-- Foto Wajah -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="Foto Wajah"
+                android:textStyle="bold" />
+
+            <View
+                android:id="@+id/layoutWajahEmpty"
+                android:layout_width="match_parent"
+                android:layout_height="120dp"
+                android:background="#EEEEEE"
+                android:layout_marginTop="8dp" />
+
+            <ImageView
+                android:id="@+id/imgFotoWajah"
+                android:layout_width="match_parent"
+                android:layout_height="200dp"
+                android:scaleType="centerCrop"
+                android:visibility="gone"
+                android:layout_marginTop="8dp" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipWajahAttached"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Foto Wajah Terlampir"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/tvWajahError"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="@android:color/holo_red_dark"
+                android:text="Foto wajah wajib diambil"
+                android:visibility="gone" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnAmbilFotoWajah"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Ambil Foto Wajah" />
+
+            <!-- Card Pekerjaan (Pulang) -->
+            <LinearLayout
+                android:id="@+id/cardPekerjaan"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone"
+                android:layout_marginTop="16dp">
+
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/tilPekerjaan"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="Laporan Pekerjaan Hari Ini">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/etPekerjaan"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="textMultiLine"
+                        android:lines="3" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <ImageView
+                    android:id="@+id/imgFotoKerja"
+                    android:layout_width="match_parent"
+                    android:layout_height="150dp"
+                    android:scaleType="centerCrop"
+                    android:visibility="gone"
+                    android:layout_marginTop="8dp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnAmbilFotoKerja"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="Ambil Foto Hasil Kerja" />
+            </LinearLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnKirimAbsen"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:text="Kirim Absen" />
+
+            <ProgressBar
+                android:id="@+id/progressKirimAbsen"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:layout_marginTop="8dp"
+                android:visibility="gone"
+                style="?attr/progressBarStyle" />
+
+        </LinearLayout>
+    </ScrollView>
+
+</LinearLayout>
