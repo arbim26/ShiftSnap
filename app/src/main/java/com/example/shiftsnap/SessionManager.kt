@@ -3,6 +3,7 @@ package com.example.shiftsnap
 import android.content.Context
 import android.content.SharedPreferences
 
+<<<<<<< HEAD
 // ═══════════════════════════════════════════════════════════════════════════════
 // SessionManager.kt
 //
@@ -14,6 +15,8 @@ import android.content.SharedPreferences
 //   • getToken() dipakai oleh ApiClient interceptor.
 // ═══════════════════════════════════════════════════════════════════════════════
 
+=======
+>>>>>>> 9641a8c0e43a732261b9fb9bd3396f8b56c0f3b8
 class SessionManager(context: Context) {
 
     private val prefs: SharedPreferences =
@@ -23,6 +26,7 @@ class SessionManager(context: Context) {
         context.packageManager
             .getPackageInfo(context.packageName, 0)
             .firstInstallTime
+<<<<<<< HEAD
     } catch (e: Exception) { 0L }
 
     companion object {
@@ -62,12 +66,52 @@ class SessionManager(context: Context) {
             .putString(KEY_TOKEN,          token)
             .putLong(KEY_TOKEN_EXPIRES,    expiresAt)
             .putLong(KEY_LOGIN_TIME,       System.currentTimeMillis())
+=======
+    } catch (e: Exception) {
+        0L
+    }
+
+    companion object {
+        private const val PREF_NAME      = "ShiftSnapSession"
+        const val KEY_IS_LOGGED_IN       = "isLoggedIn"
+        const val KEY_OPERATOR_ID        = "operatorId"
+        const val KEY_DARK_MODE          = "darkMode"
+        private const val KEY_LOGIN_TIME = "loginTime"
+        private const val KEY_TOKEN      = "jwtToken"
+        private const val KEY_NAMA       = "namaPegawai"
+        private const val KEY_JABATAN    = "jabatan"
+
+        val DUMMY_USERS = mapOf(
+            "OPR001" to "shift123",
+            "OP001"  to "123456",
+            "OP002"  to "123456",
+            "OP003"  to "123456",
+            "ADMIN"  to "admin123",
+            "123"    to "123"
+        )
+    }
+
+    fun saveLogin(
+        operatorId: String,
+        token: String = "",
+        nama: String = "",
+        jabatan: String = ""
+    ) {
+        prefs.edit()
+            .putBoolean(KEY_IS_LOGGED_IN, true)
+            .putString(KEY_OPERATOR_ID, operatorId)
+            .putString(KEY_TOKEN, token)
+            .putString(KEY_NAMA, nama)
+            .putString(KEY_JABATAN, jabatan)
+            .putLong(KEY_LOGIN_TIME, System.currentTimeMillis())
+>>>>>>> 9641a8c0e43a732261b9fb9bd3396f8b56c0f3b8
             .apply()
     }
 
     fun isLoggedIn(): Boolean {
         val loggedIn  = prefs.getBoolean(KEY_IS_LOGGED_IN, false)
         val loginTime = prefs.getLong(KEY_LOGIN_TIME, 0L)
+<<<<<<< HEAD
         if (!loggedIn) return false
         if (installTime > 0L && loginTime < installTime) {
             logout(); return false
@@ -87,6 +131,23 @@ class SessionManager(context: Context) {
     fun getOperatorId():   String = prefs.getString(KEY_OPERATOR_ID,   "") ?: ""
     fun getOperatorNama(): String = prefs.getString(KEY_OPERATOR_NAMA, "") ?: ""
     fun getJabatan():      String = prefs.getString(KEY_JABATAN,       "") ?: ""
+=======
+
+        if (!loggedIn) return false
+
+        if (installTime > 0L && loginTime < installTime) {
+            logout()
+            return false
+        }
+
+        return true
+    }
+
+    fun getOperatorId(): String = prefs.getString(KEY_OPERATOR_ID, "") ?: ""
+    fun getToken(): String      = prefs.getString(KEY_TOKEN, "") ?: ""
+    fun getNama(): String       = prefs.getString(KEY_NAMA, "") ?: ""
+    fun getJabatan(): String    = prefs.getString(KEY_JABATAN, "") ?: ""
+>>>>>>> 9641a8c0e43a732261b9fb9bd3396f8b56c0f3b8
 
     fun isDarkMode(): Boolean = prefs.getBoolean(KEY_DARK_MODE, false)
 
@@ -98,6 +159,7 @@ class SessionManager(context: Context) {
         prefs.edit()
             .remove(KEY_IS_LOGGED_IN)
             .remove(KEY_OPERATOR_ID)
+<<<<<<< HEAD
             .remove(KEY_OPERATOR_NAMA)
             .remove(KEY_JABATAN)
             .remove(KEY_TOKEN)
@@ -107,3 +169,12 @@ class SessionManager(context: Context) {
         // Dark-mode preference tetap tersimpan setelah logout
     }
 }
+=======
+            .remove(KEY_TOKEN)
+            .remove(KEY_NAMA)
+            .remove(KEY_JABATAN)
+            .remove(KEY_LOGIN_TIME)
+            .apply()
+    }
+}
+>>>>>>> 9641a8c0e43a732261b9fb9bd3396f8b56c0f3b8

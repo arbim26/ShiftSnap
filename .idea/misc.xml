@@ -7,4 +7,14 @@
   <component name="ProjectType">
     <option name="id" value="Android" />
   </component>
+<<<<<<< HEAD
+=======
+  <component name="VisualizationToolProject">
+    <option name="state">
+      <ProjectState>
+        <option name="scale" value="0.14670410156250002" />
+      </ProjectState>
+    </option>
+  </component>
+>>>>>>> 9641a8c0e43a732261b9fb9bd3396f8b56c0f3b8
 </project>

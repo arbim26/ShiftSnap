@@ -9,6 +9,10 @@
         <option name="modules">
           <set>
             <option value="$PROJECT_DIR$" />
+<<<<<<< HEAD
+=======
+            <option value="$PROJECT_DIR$/app" />
+>>>>>>> 9641a8c0e43a732261b9fb9bd3396f8b56c0f3b8
           </set>
         </option>
       </GradleProjectSettings>

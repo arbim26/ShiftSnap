@@ -1,4 +1,6 @@
+// Top-level build file where you can add configuration options common to all sub-projects/modules.
 plugins {
+<<<<<<< HEAD
     id("com.android.application") version "8.5.0"
     id("org.jetbrains.kotlin.android") version "2.0.21"
 }
@@ -52,4 +54,8 @@ dependencies {
 
     // Location Services
     implementation("com.google.android.gms:play-services-location:21.3.0")
+=======
+    id("com.android.application") version "8.5.0" apply false
+    id("org.jetbrains.kotlin.android") version "2.0.21" apply false
+>>>>>>> 9641a8c0e43a732261b9fb9bd3396f8b56c0f3b8
 }
